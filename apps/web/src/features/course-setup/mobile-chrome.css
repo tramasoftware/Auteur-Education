@@ -89,8 +89,7 @@
     text-overflow: ellipsis;
   }
 
-  .landing.course-setup:not(.ae-has-mobile-nav) .ae-v9-steps,
-  .blueprint-review .ae-v9-steps {
+  .landing.course-setup:not(.ae-has-mobile-nav) .ae-v9-steps {
     display: block;
     padding: 0 0 12px;
     background: #fff;
@@ -98,7 +97,7 @@
 
   .ae-v9-steps ol {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin: 0;
     padding: 14px 16px 0;
     list-style: none;
@@ -162,8 +161,7 @@
 
   .landing.course-setup:not(.ae-has-mobile-nav) .question-main,
   .landing.course-setup:not(.ae-has-mobile-nav) .paths-main,
-  .landing.preparing-screen .preparing-main,
-  .blueprint-review {
+  .landing.preparing-screen .preparing-main {
     padding-bottom: calc(108px + env(safe-area-inset-bottom));
   }
 
@@ -172,8 +170,7 @@
   .landing.onboarding-screen .cierre-o > .acciones,
   .landing.proposals-screen .cierre-o > .acciones,
   .landing.preparing-screen .gen .acciones,
-  .landing.course-setup .stage-failure .acciones,
-  .blueprint-review .ae-setup-actions {
+  .landing.course-setup .stage-failure .acciones {
     position: fixed;
     right: 0;
     bottom: 0;
@@ -196,23 +193,11 @@
   .landing.onboarding-screen .cierre-o > .acciones .btn,
   .landing.proposals-screen .cierre-o > .acciones .btn,
   .landing.preparing-screen .gen .acciones .btn,
-  .landing.course-setup .stage-failure .acciones .btn,
-  .blueprint-review .ae-setup-actions > button,
-  .blueprint-review a.ae-setup-actions {
+  .landing.course-setup .stage-failure .acciones .btn {
     width: 100%;
     min-height: 56px;
     border-radius: 14px;
     justify-content: center;
-  }
-
-  .blueprint-review a.ae-setup-actions {
-    position: fixed;
-    right: 20px;
-    bottom: calc(16px + env(safe-area-inset-bottom));
-    left: 20px;
-    z-index: 16;
-    display: inline-flex;
-    width: auto;
   }
 
   .landing.onboarding-screen .reform-sheet .btn {
@@ -249,8 +234,7 @@
     height: 52px;
   }
 
-  .landing.course-setup:not(.ae-has-mobile-nav) .ae-v9-steps,
-  .blueprint-review .ae-v9-steps {
+  .landing.course-setup:not(.ae-has-mobile-nav) .ae-v9-steps {
     padding-bottom: 6px;
   }
 

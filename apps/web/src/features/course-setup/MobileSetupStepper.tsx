@@ -4,27 +4,16 @@ import { useJourneyStepValue } from "@/components/layout";
 
 import { COURSE_STEP_TOTAL } from "./CourseStepLabel";
 
-/** Course-setup macro steps (UF-01 → Blueprint), aligned with CourseStepLabel. */
+/** Course-setup steps after DEC-022: onboarding, then the learning path. */
 const COURSE_STEPS = [
-  { id: "question", label: "Your question" },
-  { id: "objective", label: "Objective" },
+  { id: "onboarding", label: "Onboarding" },
   { id: "path", label: "Learning path" },
-  { id: "blueprint", label: "Blueprint" },
 ] as const;
 
 function activeCourseStepIndex(
   step: ReturnType<typeof useJourneyStepValue>,
 ): number {
-  if (!step) {
-    return 0;
-  }
-  if (step.stage === "blueprint") {
-    return 3;
-  }
-  if (step.stage === "proposals") {
-    return 2;
-  }
-  if (step.substepLabel === "Your objective") {
+  if (step?.stage === "proposals") {
     return 1;
   }
   return 0;
