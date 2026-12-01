@@ -1,7 +1,6 @@
 /* Mobile chrome. Base rules hide the new nodes so desktop (921px and up) is unchanged. */
 
-.ae-mobile-nav,
-.ae-v9-steps {
+.ae-mobile-nav {
   display: none;
 }
 
@@ -89,74 +88,8 @@
     text-overflow: ellipsis;
   }
 
-  .landing.course-setup:not(.ae-has-mobile-nav) .ae-v9-steps {
-    display: block;
-    padding: 0 0 12px;
-    background: #fff;
-  }
-
-  .ae-v9-steps ol {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: 0;
-    padding: 14px 16px 0;
-    list-style: none;
-  }
-
-  .ae-v9-steps li {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    color: rgb(86, 91, 112);
-    font-family: var(--font-ui, var(--font-inter), Inter, sans-serif);
-    font-size: calc(11px * var(--ft, 1));
-    font-weight: 400;
-    line-height: 1.4;
-    text-align: center;
-  }
-
-  .ae-v9-steps li.current {
-    color: rgb(25, 28, 55);
-    font-weight: 600;
-  }
-
-  .ae-v9-steps b {
-    display: grid;
-    width: 26px;
-    height: 26px;
-    place-items: center;
-    border: 0;
-    border-radius: 3px;
-    background: transparent;
-    font-size: 12px;
-    font-weight: 500;
-  }
-
-  .ae-v9-steps li.current b {
-    border: 1px solid #191c37;
-    background: #191c37;
-    color: #f9f8f7;
-  }
-
-  .ae-v9-steps li.complete b {
-    background: #edf0f3;
-    color: #191c37;
-  }
-
   .landing.course-setup .course-step {
-    display: none;
-  }
-
-  .ae-v9-steps li:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    top: 13px;
-    left: calc(50% + 18px);
-    width: calc(100% - 36px);
-    height: 1px;
-    background: rgba(37, 42, 64, 0.2);
+    margin-bottom: 12px;
   }
 
   .landing.course-setup:not(.ae-has-mobile-nav) .question-main,
@@ -233,18 +166,6 @@
   .landing.course-setup .top {
     height: 52px;
   }
-
-  .landing.course-setup:not(.ae-has-mobile-nav) .ae-v9-steps {
-    padding-bottom: 6px;
-  }
-
-  .ae-v9-steps ol {
-    padding-top: 8px;
-  }
-
-  .ae-v9-steps li span {
-    display: none;
-  }
 }
 
 @media (max-width: 640px) {
@@ -273,9 +194,5 @@
 
   .landing.onboarding-screen .preg h1 {
     font-size: calc(28px * var(--ft, 1));
-  }
-
-  .ae-v9-steps li {
-    font-size: calc(10px * var(--ft, 1));
   }
 }

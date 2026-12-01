@@ -444,8 +444,6 @@ export function ProposalsFeature() {
         backHref={requestId ? `/onboarding?request=${requestId}` : "/onboarding"}
         backLabel="Onboarding"
         backAriaLabel="Back to onboarding"
-        heading="Your learning paths are taking shape"
-        readyHeading="Your learning paths are ready"
         phases={PROPOSAL_PHASES}
         approachMs={PROPOSAL_APPROACH_MS}
         ready={pathScreen === "ready"}

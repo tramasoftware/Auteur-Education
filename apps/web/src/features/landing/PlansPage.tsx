@@ -16,7 +16,7 @@ export function PlansPage() {
           <span className="k">Plans</span>
           <h1>One course. Or room for more.</h1>
           <p className="sub">
-            Your first lesson is free with an account. No card needed. Prices in USD, including VAT.
+            Prices in USD, including VAT.
           </p>
         </section>
         <section className="lp-sec">

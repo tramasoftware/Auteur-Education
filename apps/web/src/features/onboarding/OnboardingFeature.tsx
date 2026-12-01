@@ -20,6 +20,9 @@ import {
   StatusBadge,
 } from "@/components/ui";
 import {
+  FOCUS_PHASES,
+  INTENTION_APPROACH_MS,
+  INTENTION_PHASES,
   PROPOSAL_APPROACH_MS,
   PROPOSAL_PHASES,
   StagePreparing,
@@ -32,10 +35,13 @@ import { requestStateLabel } from "@/lib/labels";
 import {
   beginNewIntention,
   forgetOnboardingDraft,
+  forgetPendingAnalysis,
   peekLearningRequest,
   recallOnboardingDraft,
+  recallPendingAnalysis,
   rememberLearningRequest,
   rememberOnboardingDraft,
+  rememberPendingAnalysis,
   subscribeOnboardingDraft,
   type OnboardingDraft,
 } from "@/lib/session";
@@ -51,6 +57,22 @@ const LEVEL_NOTES: Record<ExperienceLevel, string> = {
 };
 /** Matches API `max_free_text_chars`; not a product rule. */
 const MAX_FREE_TEXT_CHARS = 4000;
+
+/** One create call if React remounts the resume effect before the first returns. */
+let intentionFlight: { key: string; promise: Promise<LearningRequest> } | null = null;
+
+function createIntentionOnce(payload: OnboardingDraft) {
+  const key = JSON.stringify(payload);
+  if (!intentionFlight || intentionFlight.key !== key) {
+    const promise = learningRequests.create(payload).finally(() => {
+      if (intentionFlight?.key === key) {
+        intentionFlight = null;
+      }
+    });
+    intentionFlight = { key, promise };
+  }
+  return intentionFlight.promise;
+}
 
 function isIntentionFieldError(err: unknown): boolean {
   return (
@@ -82,6 +104,7 @@ function OnboardingSession() {
   );
   const [resumeMiss, setResumeMiss] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
   const [preparingDirections, setPreparingDirections] = useState(false);
   const [leftWait, setLeftWait] = useState(() => params.get("hold") === "1");
   const [directionsReady, setDirectionsReady] = useState(false);
@@ -107,6 +130,7 @@ function OnboardingSession() {
         request.state === "objective_confirmed"),
   );
   const showDirectionsOverlay =
+    !analyzing &&
     !failure &&
     !leftWait &&
     (preparingDirections || awaitingDirections || directionsReady);
@@ -155,12 +179,18 @@ function OnboardingSession() {
     failureCopy: (typeof stageFailureCopy)[keyof typeof stageFailureCopy] | null = null,
     keepFieldErrors = false,
   ) => {
+    const fullScreenWait =
+      failureCopy === stageFailureCopy.intention || failureCopy === stageFailureCopy.suggested;
+    if (fullScreenWait) {
+      setAnalyzing(true);
+    }
     setLoading(true);
     setError(null);
     try {
       const next = await action();
       setFailure(null);
       forgetOnboardingDraft();
+      forgetPendingAnalysis();
       rememberLearningRequest(next);
       setRequest(next);
       router.replace(`/onboarding?request=${next.id}`);
@@ -176,6 +206,9 @@ function OnboardingSession() {
         setError(err);
       }
     } finally {
+      if (fullScreenWait) {
+        setAnalyzing(false);
+      }
       setLoading(false);
     }
   };
@@ -304,11 +337,55 @@ function OnboardingSession() {
     }
     if (!registered) {
       rememberOnboardingDraft(payload);
-      router.push(`/login?next=${encodeURIComponent("/onboarding")}`);
+      rememberPendingAnalysis();
+      router.push(`/login?next=${encodeURIComponent("/onboarding?analyze=1")}`);
       return;
     }
-    await run(() => learningRequests.create(payload), stageFailureCopy.intention, true);
+    forgetPendingAnalysis();
+    await run(() => createIntentionOnce(payload), stageFailureCopy.intention, true);
   };
+
+  const runRef = useRef(run);
+  useEffect(() => {
+    runRef.current = run;
+  });
+
+  useEffect(() => {
+    if (startingFresh || request) {
+      return;
+    }
+    const pending = params.get("analyze") === "1" || recallPendingAnalysis();
+    if (!pending) {
+      return;
+    }
+    const draft = recallOnboardingDraft();
+    if (!draft?.initial_intent.trim() || !draft.expected_outcome.trim()) {
+      forgetPendingAnalysis();
+      if (params.get("analyze") === "1") {
+        router.replace("/onboarding");
+      }
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const supabase = createClient();
+      let registered = false;
+      try {
+        const { data, error } = await supabase.auth.getUser();
+        registered = !error && Boolean(data.user) && !data.user.is_anonymous;
+      } catch {
+        registered = false;
+      }
+      if (cancelled || !registered) {
+        return;
+      }
+      forgetPendingAnalysis();
+      await runRef.current(() => createIntentionOnce(draft), stageFailureCopy.intention, true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [params, request, router, startingFresh]);
 
   const resetFromScratch = () => {
     beginNewIntention();
@@ -332,6 +409,19 @@ function OnboardingSession() {
     );
   }
 
+  const intentionScreen = analyzing ? (
+    <StagePreparing
+      frameTitle="Your question"
+      backHref="/onboarding"
+      backLabel="Onboarding"
+      backAriaLabel="Back to onboarding"
+      phases={INTENTION_PHASES}
+      approachMs={INTENTION_APPROACH_MS}
+      ready={false}
+      onContinue={() => {}}
+    />
+  ) : null;
+
   const directionsScreen = showDirectionsOverlay ? (
     <StagePreparing
       frameTitle="Your learning path"
@@ -344,9 +434,7 @@ function OnboardingSession() {
           ? "Back to your focus"
           : "Back to onboarding"
       }
-      heading="Your learning paths are taking shape"
-      readyHeading="Your learning paths are ready"
-      phases={PROPOSAL_PHASES}
+      phases={request?.precision.needs_precision ? FOCUS_PHASES : PROPOSAL_PHASES}
       approachMs={PROPOSAL_APPROACH_MS}
       ready={directionsReady}
       onBackClick={() => {
@@ -374,6 +462,7 @@ function OnboardingSession() {
   if (!request) {
     return (
       <>
+      {intentionScreen}
       {directionsScreen}
       <article className="lect" hidden={failure ? true : undefined} inert={failure ? true : undefined}>
         <CourseStepLabel step={1} label="Onboarding" />
@@ -392,6 +481,7 @@ function OnboardingSession() {
 
   return (
     <>
+    {intentionScreen}
     {directionsScreen}
     <div className="flex flex-col gap-8" hidden={failure ? true : undefined} inert={failure ? true : undefined}>
       {request.state === "incompatible" || showPrecision || showDirectionsOverlay ? null : (
@@ -632,25 +722,16 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
         </details>
       </div>
 
-      {busy ? (
-        <div className="pie-espera">
-          <GenerationStatus
-            title="Reading your intention"
-            description="Checking what you want to learn and whether text and audio can teach it."
-          />
-        </div>
-      ) : (
-        <div className="acciones pie-l">
-          <button
-            className="btn"
-            type="submit"
-            disabled={!intentValue.trim() || !outcomeValue.trim()}
-          >
-            Analyze my intention
-            <span className="ar" aria-hidden="true" />
-          </button>
-        </div>
-      )}
+      <div className="acciones pie-l">
+        <button
+          className="btn"
+          type="submit"
+          disabled={busy || !intentValue.trim() || !outcomeValue.trim()}
+        >
+          Analyze my intention
+          <span className="ar" aria-hidden="true" />
+        </button>
+      </div>
       {formNotice ? (
         <div className="form-avisos">
           <ErrorNotice error={error} />
@@ -931,36 +1012,29 @@ function IncompatibleIntention({
         </div>
       ) : null}
       <div className="cierre-o">
-        {busy ? (
-          <GenerationStatus
-            title="Reading your intention"
-            description="Checking what you want to learn and whether text and audio can teach it."
-          />
-        ) : (
-          <div className="acciones">
-            {alternatives.length > 0 ? (
-              <button
-                className="btn"
-                type="button"
-                disabled={!canContinue}
-                onClick={() => {
-                  if (selected !== null) {
-                    choose(selected);
-                  }
-                }}
-              >
-                Review your goal
-                <span className="ar" aria-hidden="true" />
-              </button>
-            ) : null}
-            <ReformulateIntention busy={busy} onReset={onStartOver} />
-            <span className="nota">
-              {selected === null
-                ? "Choose a folder to continue, or return to your question."
-                : "This becomes a new intention. It is not the same result."}
-            </span>
-          </div>
-        )}
+        <div className="acciones">
+          {alternatives.length > 0 ? (
+            <button
+              className="btn"
+              type="button"
+              disabled={busy || !canContinue}
+              onClick={() => {
+                if (selected !== null) {
+                  choose(selected);
+                }
+              }}
+            >
+              Review your goal
+              <span className="ar" aria-hidden="true" />
+            </button>
+          ) : null}
+          <ReformulateIntention busy={busy} onReset={onStartOver} />
+          <span className="nota">
+            {selected === null
+              ? "Choose a folder to continue, or return to your question."
+              : "This becomes a new intention. It is not the same result."}
+          </span>
+        </div>
       </div>
     </div>
   );

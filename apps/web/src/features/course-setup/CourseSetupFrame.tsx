@@ -9,7 +9,6 @@ import { LandingFooter } from "@/features/landing/LandingFooter";
 import "@/features/landing/landing.css";
 import "@/features/onboarding/onboarding.css";
 import "./mobile-chrome.css";
-import { MobileSetupStepper } from "./MobileSetupStepper";
 
 type CourseSetupFrameProps = {
   children: ReactNode;
@@ -27,8 +26,7 @@ type CourseSetupFrameProps = {
   /** Public footer chrome; omitted during onboarding, proposals, and Blueprint. */
   showFooter?: boolean;
   /**
-   * Reader and outline keep the member destinations. Setup screens get the
-   * stepper instead. Both are hidden from 921px up.
+   * Reader and outline keep the member destinations. Hidden from 921px up.
    */
   mobileNav?: "home" | "courses";
 };
@@ -92,7 +90,6 @@ export function CourseSetupFrame({
             </Link>
             <ScreenTitle title={title} />
           </div>
-          {mobileNav ? null : <MobileSetupStepper />}
         </header>
         <main className={mainClassName}>{children}</main>
         {mobileNav ? <MemberMobileNav current={mobileNav} /> : null}

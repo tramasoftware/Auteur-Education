@@ -78,7 +78,6 @@ function sealDate(date = new Date()) {
  */
 export function PreparingCourse({
   title,
-  subtitle,
   sheets,
   coverKicker,
   coverLabel,
@@ -97,7 +96,6 @@ export function PreparingCourse({
   useEffect(() => {
     onReadyRef.current = onReady;
   }, [onReady]);
-  const [heading, setHeading] = useState("Your course is taking shape");
   const [phase, setPhase] = useState(PHASES[0]);
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
@@ -137,7 +135,6 @@ export function PreparingCourse({
       completed = true;
       barLock.current = true;
       setProgress(100);
-      setHeading("Your course is ready");
       setReady(true);
       onReadyRef.current?.();
     };
@@ -304,11 +301,7 @@ export function PreparingCourse({
   return (
     <section className={ready ? "gen listo" : "gen"} aria-busy={!ready}>
       <div>
-        <h1>{heading}</h1>
-        {subtitle ? <p className="sub">{subtitle}</p> : null}
-        <div className="reg" aria-live="polite">
-          <p className="act">{phase}</p>
-        </div>
+        <h1 aria-live="polite">{phase}</h1>
         <div className="avance">
           <span className="via">
             <i style={{ width: `${progress}%` }} />

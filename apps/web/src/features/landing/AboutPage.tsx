@@ -15,11 +15,6 @@ const beliefs = [
   },
   {
     mark: "III.",
-    title: "Read the first lesson free",
-    text: "Create an account to read your first lesson. Pay only when you choose to continue.",
-  },
-  {
-    mark: "IV.",
     title: "A collection that grows with you",
     text: "Your courses, notes, and summaries, together in one place.",
   },

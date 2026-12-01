@@ -1452,6 +1452,19 @@
     display: none;
   }
 
+  .landing.onboarding-screen .preg .niveles {
+    margin-top: 10px;
+    gap: 8px;
+  }
+
+  .landing.onboarding-screen .preg .niv {
+    padding: 8px 12px;
+  }
+
+  .landing.onboarding-screen .preg .niv .c {
+    margin-bottom: 6px;
+  }
+
   .landing.onboarding-screen .pie-l {
     flex-direction: column;
     align-items: stretch;
@@ -1559,6 +1572,10 @@
   .landing.onboarding-screen .question-main:has(.recovery) {
     flex: 0 1 auto;
     margin-bottom: 8px;
+  }
+
+  .landing.onboarding-screen .plano textarea {
+    min-height: calc(1.5em * 3 + 16px);
   }
 
   .landing.onboarding-screen .refine .cita-l {
@@ -1823,5 +1840,31 @@
 
   .landing.course-setup .stage-failure .btn {
     width: 100%;
+  }
+}
+
+/* Initial question form fits one desktop screen until a field grows. */
+@media (min-width: 921px) {
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .question-main {
+    width: min(1120px, calc(100% - 80px));
+    margin: 28px auto 20px;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg {
+    margin-bottom: 36px;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .plano,
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg:not(.disp) .plano {
+    margin-top: 12px;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .plano textarea {
+    padding: 0 0 6px;
+    line-height: 1.35;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .niveles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
