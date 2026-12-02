@@ -17,7 +17,7 @@
 
 .landing.module-desk .desk-main {
   flex: 1;
-  width: min(1180px, calc(100% - 64px));
+  width: min(1280px, calc(100% - 64px));
   margin: 8px auto 48px;
 }
 
@@ -26,7 +26,7 @@
 }
 
 .landing.module-desk .archive-tab {
-  --tabc: var(--noche-2);
+  --tabc: var(--archive, var(--noche-2));
   position: relative;
   z-index: 2;
   display: inline-flex;
@@ -95,7 +95,46 @@
   padding: 28px 22px 40px;
   overflow: visible;
   border-radius: 0 10px 10px 10px;
-  background: var(--noche-2);
+  background: var(--archive, var(--noche-2));
+}
+
+.landing.module-desk .archivo.claro .archive-tab {
+  color: var(--tinta);
+}
+
+.landing.module-desk .archivo.claro .side-comps ol {
+  border-top-color: rgba(37, 42, 64, 0.16);
+}
+
+.landing.module-desk .archivo.claro .side-comps a,
+.landing.module-desk .archivo.claro .side-comps a.on .t,
+.landing.module-desk .archivo.claro .side-comps a[aria-current="page"] .t {
+  color: var(--tinta);
+}
+
+.landing.module-desk .archivo.claro .side-comps a {
+  border-bottom-color: rgba(37, 42, 64, 0.14);
+}
+
+.landing.module-desk .archivo.claro .side-comps a:focus-visible {
+  outline-color: var(--tinta);
+}
+
+.landing.module-desk .archivo.claro .side-comps .n {
+  color: rgba(37, 42, 64, 0.55);
+}
+
+.landing.module-desk .archivo.claro .side-comps .t {
+  color: rgba(37, 42, 64, 0.82);
+}
+
+.landing.module-desk .archivo.claro .side-comps .locked {
+  border-bottom-color: rgba(37, 42, 64, 0.14);
+  color: rgba(37, 42, 64, 0.55);
+}
+
+.landing.module-desk .archivo.claro .ae-audio-reader {
+  border-color: rgba(37, 42, 64, 0.18);
 }
 
 .landing.module-desk .lectura {

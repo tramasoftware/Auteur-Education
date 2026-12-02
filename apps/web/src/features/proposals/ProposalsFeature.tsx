@@ -2,14 +2,21 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { createPathRouteMotion } from "./pathRouteMotion";
+import { usePathsNav } from "./ProposalsScreen";
 
 import { proposalsJourneyStep, useJourneyStep } from "@/components/layout";
 import { CheckingGenerationStatus } from "@/components/ui";
-import { pathPreparingCopy, PreparingCourse } from "@/features/blueprint/PreparingCourse";
+import {
+  courseOutlineReady,
+  coursePreparingCopy,
+  firstLessonSettled,
+  lessonWaitPhrase,
+  PreparingCourse,
+} from "@/features/blueprint/PreparingCourse";
 import { CourseSetupFrame } from "@/features/course-setup/CourseSetupFrame";
 import {
   PROPOSAL_APPROACH_MS,
@@ -27,17 +34,11 @@ import {
   rememberBlueprint,
   rememberLearningRequest,
 } from "@/lib/session";
+import { useCourseBuildWatch } from "@/lib/useCourseBuildWatch";
 import { createClient } from "@/lib/supabase/browser";
 import type { Course, CourseProposal, LearningRequest } from "@/types/generator";
 
-function courseOutlineReady(course: Course): boolean {
-  return (
-    course.title.trim().length > 0 &&
-    course.modules.some(
-      (module) => module.title.trim().length > 0 && module.lessons.length > 0,
-    )
-  );
-}
+const BLUEPRINT_POLL_MS = 1_500;
 
 const FOLDER_COLORS = ["#C6D4DF", "#372018", "#D4CBC2", "#243044"] as const;
 const DARK_FOLDER_COLORS = new Set<string>(["#372018", "#243044"]);
@@ -61,156 +62,23 @@ function estimateLine(proposal: CourseProposal): string {
   return parts.join(" · ");
 }
 
-const PAPER_PAGE_NEXT_LABEL =
-  "Main advantage, trade-off, leaves out, and scope";
-const PAPER_PAGE_PREV_LABEL =
-  "Learning path, a good fit, central question, and outcome";
-
-function ProposalPaperBackBody({ proposal }: { proposal: CourseProposal }) {
+function RoutePaper({ proposal }: { proposal: CourseProposal }) {
   return (
-    <dl>
-      <dt>Main advantage</dt>
-      <dd>{proposal.main_advantage}</dd>
-      <dt>Trade-off</dt>
-      <dd>{proposal.trade_off}</dd>
-      <dt>Leaves out</dt>
-      <dd>
-        {proposal.exclusions.length > 0 ? proposal.exclusions.join(", ") : "None named."}
-      </dd>
-      <dt>Scope</dt>
-      <dd>
-        {proposal.scope.length > 0 ? (
-          <ol>
-            {proposal.scope.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ol>
-        ) : (
-          "None named."
-        )}
-      </dd>
-    </dl>
-  );
-}
-
-function RoutePaperStack({
-  proposal,
-  paperPage,
-  onGoPaperPage,
-}: {
-  proposal: CourseProposal;
-  paperPage: number;
-  onGoPaperPage: (page: number) => void;
-}) {
-  const stackRef = useRef<HTMLDivElement>(null);
-  const measureRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const stack = stackRef.current;
-    const measure = measureRef.current;
-    if (!stack || !measure) {
-      return;
-    }
-    const syncHeight = () => {
-      stack.style.setProperty("--ae-paper-height", `${measure.offsetHeight}px`);
-    };
-    syncHeight();
-    const observer = new ResizeObserver(syncHeight);
-    observer.observe(measure);
-    return () => observer.disconnect();
-  }, [proposal]);
-
-  return (
-    <div className="ae-route-paper-stack" ref={stackRef}>
+    <div className="ae-route-paper-stack">
       <div className="ae-route-paper ae-route-paper-visible">
-        {paperPage === 0 ? (
-          <>
-            <dl>
-              <dt>Learning path</dt>
-              <dd>{proposal.distinctive_trajectory}</dd>
-              <dt>A good fit if</dt>
-              <dd>{proposal.level_fit}</dd>
-              <dt>Central question</dt>
-              <dd>{proposal.central_question}</dd>
-              <dt>You will be able to</dt>
-              <dd>{proposal.intellectual_outcome}</dd>
-            </dl>
-            <button
-              className="ae-paper-turn next"
-              type="button"
-              onClick={() => onGoPaperPage(1)}
-            >
-              {PAPER_PAGE_NEXT_LABEL}
-            </button>
-          </>
-        ) : (
-          <>
-            <ProposalPaperBackBody proposal={proposal} />
-            <button
-              className="ae-paper-turn prev"
-              type="button"
-              onClick={() => onGoPaperPage(0)}
-            >
-              {PAPER_PAGE_PREV_LABEL}
-            </button>
-          </>
-        )}
-      </div>
-      <div className="ae-route-paper-measure" aria-hidden="true" ref={measureRef}>
-        <div className="ae-route-paper">
-          <ProposalPaperBackBody proposal={proposal} />
-          <span className="ae-paper-turn prev">{PAPER_PAGE_PREV_LABEL}</span>
-        </div>
+        <dl>
+          <dt>Learning path</dt>
+          <dd>{proposal.distinctive_trajectory}</dd>
+          <dt>A good fit if</dt>
+          <dd>{proposal.level_fit}</dd>
+          <dt>Central question</dt>
+          <dd>{proposal.central_question}</dd>
+          <dt>You will be able to</dt>
+          <dd>{proposal.intellectual_outcome}</dd>
+        </dl>
       </div>
     </div>
   );
-}
-
-function turnPaperSheet(
-  sheet: HTMLElement,
-  direction: 1 | -1,
-  commit: () => void,
-  onDone?: () => void,
-) {
-  const finish = () => {
-    onDone?.();
-  };
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced || typeof sheet.animate !== "function" || !sheet.parentElement) {
-    commit();
-    finish();
-    return;
-  }
-
-  const ghost = sheet.cloneNode(true) as HTMLElement;
-  ghost.removeAttribute("id");
-  ghost.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
-  ghost.setAttribute("aria-hidden", "true");
-  ghost.inert = true;
-  ghost.classList.add("ae-paper-clone");
-  ghost.style.height = `${sheet.getBoundingClientRect().height}px`;
-  ghost.style.transformOrigin = direction > 0 ? "left center" : "right center";
-  sheet.parentElement.appendChild(ghost);
-  sheet.setAttribute("aria-busy", "true");
-  commit();
-
-  const angle = direction > 0 ? -78 : 78;
-  const animation = ghost.animate(
-    [
-      { transform: "translate3d(0,0,0) rotateY(0deg)", opacity: 1 },
-      {
-        transform: `translate3d(${direction > 0 ? -36 : 36}px,0,0) rotateY(${angle}deg)`,
-        opacity: 0,
-      },
-    ],
-    { duration: 720, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" },
-  );
-  const settle = () => {
-    ghost.remove();
-    sheet.removeAttribute("aria-busy");
-    finish();
-  };
-  animation.finished.then(settle).catch(settle);
 }
 
 /** Dedupe is inside generateDirectionsOnce (DEC-021). */
@@ -246,7 +114,12 @@ export function ProposalsFeature() {
   const [courseScreen, setCourseScreen] = useState<"off" | "wait">(
     resumeBlueprint ? "wait" : "off",
   );
-  const blockingActiveBuild = useRedirectIfActiveBuild(courseScreen === "off");
+  const cachedCourseId =
+    cachedRequest?.course_id && cachedRequest.blueprint_id && !resumeBlueprint
+      ? cachedRequest.course_id
+      : null;
+  const [resumeCheckedId, setResumeCheckedId] = useState<string | null>(null);
+  const [leftLoader, setLeftLoader] = useState(false);
   const cachedDirections =
     cachedRequest != null &&
     cachedRequest.proposals != null &&
@@ -263,10 +136,25 @@ export function ProposalsFeature() {
     cachedDirections ? "off" : requestId ? "wait" : "off",
   );
   const [blueprintTargetId, setBlueprintTargetId] = useState<string | null>(resumeBlueprint);
-  const [outlineReady, setOutlineReady] = useState(false);
+  const [outline, setOutline] = useState<Course | null>(null);
+  const [lessonPhrase, setLessonPhrase] = useState<string | null>(null);
+  const [lessonReady, setLessonReady] = useState(false);
+  const [watchedCourseId, setWatchedCourseId] = useState<string | null>(null);
   const [courseHref, setCourseHref] = useState<string | null>(null);
-  const [folderOpen, setFolderOpen] = useState(false);
+  const { folderOpen, setFolderOpen } = usePathsNav();
   const loadSeq = useRef(0);
+  const resumeCourseId =
+    courseScreen === "off" && !leftLoader
+      ? request
+        ? request.course_id && request.blueprint_id
+          ? request.course_id
+          : null
+        : cachedCourseId
+      : null;
+  const holdResume = resumeCourseId !== null && resumeCheckedId !== resumeCourseId;
+  const blockingActiveBuild = useRedirectIfActiveBuild(
+    courseScreen === "off" && !holdResume,
+  );
 
   useJourneyStep(
     proposalsJourneyStep(
@@ -314,7 +202,7 @@ export function ProposalsFeature() {
           setRequest(current);
           setSelectedId(current.selected_proposal_id);
           setBlueprintTargetId(current.blueprint_id);
-          setOutlineReady(false);
+          setLessonReady(false);
           setCourseHref(null);
           setCourseScreen("wait");
           setPathScreen("off");
@@ -344,10 +232,65 @@ export function ProposalsFeature() {
   }, [loadDirections]);
 
   useEffect(() => {
-    if (courseScreen !== "wait" || !blueprintTargetId || outlineReady) {
+    if (!resumeCourseId || !request?.blueprint_id || resumeCheckedId === resumeCourseId) {
       return;
     }
     let cancelled = false;
+    const courseId = resumeCourseId;
+    const blueprintId = request.blueprint_id;
+    void courses.get(courseId).then(
+      (course) => {
+        if (cancelled) {
+          return;
+        }
+        if (course.state === "failed") {
+          router.replace(`/courses/${course.id}`);
+          return;
+        }
+        if (courseOutlineReady(course) && firstLessonSettled(course, null)) {
+          setResumeCheckedId(courseId);
+          return;
+        }
+        setBlueprintTargetId(blueprintId);
+        setCourseHref(`/courses/${course.id}`);
+        if (courseOutlineReady(course)) {
+          setOutline(course);
+          setLessonPhrase(lessonWaitPhrase(course, null));
+          setWatchedCourseId(course.id);
+        }
+        setLessonReady(false);
+        setResumeCheckedId(courseId);
+        setCourseScreen("wait");
+      },
+      () => {
+        if (!cancelled) {
+          setResumeCheckedId(courseId);
+        }
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [request, resumeCheckedId, resumeCourseId, router]);
+
+  useEffect(() => {
+    if (courseScreen !== "wait" || !blueprintTargetId || lessonReady || watchedCourseId) {
+      return;
+    }
+    let cancelled = false;
+    const acceptCourse = (course: Course) => {
+      if (cancelled || !courseOutlineReady(course)) {
+        return;
+      }
+      setOutline(course);
+      setCourseHref(`/courses/${course.id}`);
+      setLessonPhrase(lessonWaitPhrase(course, null));
+      if (firstLessonSettled(course, null)) {
+        setLessonReady(true);
+        return;
+      }
+      setWatchedCourseId(course.id);
+    };
     const tick = () => {
       void blueprints.get(blueprintTargetId).then(
         (next) => {
@@ -364,18 +307,9 @@ export function ProposalsFeature() {
           if (!next.course_id) {
             return;
           }
-          void courses.get(next.course_id).then(
-            (course) => {
-              if (cancelled || !courseOutlineReady(course)) {
-                return;
-              }
-              setCourseHref(`/courses/${course.id}`);
-              setOutlineReady(true);
-            },
-            () => {
-              // A single poll miss should not drop the wait. The next tick retries.
-            },
-          );
+          void courses.get(next.course_id).then(acceptCourse, () => {
+            // A single poll miss should not drop the wait. The next tick retries.
+          });
         },
         () => {
           // A single poll miss should not drop the wait. The next tick retries.
@@ -383,12 +317,30 @@ export function ProposalsFeature() {
       );
     };
     tick();
-    const handle = window.setInterval(tick, 4000);
+    const handle = window.setInterval(tick, BLUEPRINT_POLL_MS);
     return () => {
       cancelled = true;
       window.clearInterval(handle);
     };
-  }, [courseScreen, blueprintTargetId, outlineReady]);
+  }, [courseScreen, blueprintTargetId, lessonReady, watchedCourseId]);
+
+  useCourseBuildWatch(
+    watchedCourseId ?? "",
+    courseScreen === "wait" && watchedCourseId !== null && !lessonReady,
+    (status) => {
+      if (!outline) {
+        return;
+      }
+      const phrase = lessonWaitPhrase(outline, status);
+      if (phrase) {
+        setLessonPhrase(phrase);
+      }
+      if (firstLessonSettled(outline, status)) {
+        setLessonReady(true);
+      }
+    },
+    (status) => (outline ? !firstLessonSettled(outline, status) : true),
+  );
 
   const togglePath = (proposalId: string) => {
     setSelectedId((current) => (current === proposalId ? null : proposalId));
@@ -401,8 +353,12 @@ export function ProposalsFeature() {
     }
     setSelectedId(id);
     setFailure(null);
-    setOutlineReady(false);
+    setOutline(null);
+    setLessonPhrase(null);
+    setLessonReady(false);
+    setWatchedCourseId(null);
     setCourseHref(null);
+    setLeftLoader(false);
     setCourseScreen("wait");
     setBusy(true);
     try {
@@ -460,17 +416,21 @@ export function ProposalsFeature() {
       : createPortal(
           <div className="preparing-overlay">
             <CourseSetupFrame
-              title="Generating course"
+              title=""
               backHref={requestId ? `/proposals?request=${requestId}` : "/proposals"}
               backLabel="Learning paths"
               backAriaLabel="Back to your learning paths"
-              onBackClick={() => setCourseScreen("off")}
+              onBackClick={() => {
+                setLeftLoader(true);
+                setCourseScreen("off");
+              }}
               mainClassName="preparing-main"
               screenClassName="preparing-screen"
             >
               <PreparingCourse
-                {...pathPreparingCopy(selectedProposal?.title ?? "Your course")}
-                courseReady={outlineReady}
+                {...coursePreparingCopy(request, selectedProposal ?? null, outline)}
+                buildPhrase={lessonPhrase}
+                courseReady={lessonReady}
                 onReady={() => {
                   if (courseHref) {
                     router.replace(courseHref);
@@ -482,7 +442,11 @@ export function ProposalsFeature() {
           document.body,
         );
 
-  if (blockingActiveBuild) {
+  if (courseScreen === "wait") {
+    return coursePreparing;
+  }
+
+  if (blockingActiveBuild || holdResume) {
     return <CheckingGenerationStatus />;
   }
 
@@ -498,10 +462,6 @@ export function ProposalsFeature() {
         </Link>
       </section>
     );
-  }
-
-  if (courseScreen === "wait") {
-    return coursePreparing;
   }
 
   if (pathScreen !== "off") {
@@ -601,10 +561,9 @@ function Paths({
   const rootRef = useRef<HTMLDivElement>(null);
   const motionRef = useRef<ReturnType<typeof createPathRouteMotion> | null>(null);
   const proposalsRef = useRef(proposals);
+  const { bindClose } = usePathsNav();
   const [openId, setOpenId] = useState<string | null>(null);
-  const [paperPage, setPaperPage] = useState(0);
   const [routeClass, setRouteClass] = useState("");
-  const turningRef = useRef(false);
   const proposalIds = proposals.map((proposal) => proposal.id).join();
 
   useEffect(() => {
@@ -618,41 +577,24 @@ function Paths({
     }
     const motion = createPathRouteMotion(root, {
       onOpen: (index) => {
-        setPaperPage(0);
         setOpenId(proposalsRef.current[index]?.id ?? null);
         onFolderOpenChange(true);
       },
       onClose: () => {
-        setPaperPage(0);
         setOpenId(null);
         onFolderOpenChange(false);
       },
       onClass: setRouteClass,
     });
     motionRef.current = motion;
+    bindClose(() => motion.close(false));
     return () => {
+      bindClose(null);
       motion.dispose();
       motionRef.current = null;
+      onFolderOpenChange(false);
     };
-  }, [onFolderOpenChange, proposalIds]);
-
-  const goPaperPage = (next: number) => {
-    if (turningRef.current || next === paperPage || next < 0 || next > 1) {
-      return;
-    }
-    const sheet = rootRef.current?.querySelector<HTMLElement>(
-      ".ae-route-folder.on .ae-route-paper-visible",
-    );
-    const commit = () => setPaperPage(next);
-    if (!sheet) {
-      commit();
-      return;
-    }
-    turningRef.current = true;
-    turnPaperSheet(sheet, next > paperPage ? 1 : -1, commit, () => {
-      turningRef.current = false;
-    });
-  };
+  }, [bindClose, onFolderOpenChange, proposalIds]);
 
   return (
     <>
@@ -670,25 +612,49 @@ function Paths({
                 ["--folder" as string]: tone.color,
               }}
             >
-              <button
+              <div
                 className="ae-route-open"
-                type="button"
+                role="button"
+                tabIndex={0}
                 aria-expanded={openId === proposal.id}
                 aria-controls={`ae-route-detail-${proposal.id}`}
                 aria-label={`Open learning path: ${proposal.title}`}
                 onClick={() => {
                   void motionRef.current?.open(index);
                 }}
+                onKeyDown={(event) => {
+                  if (event.target !== event.currentTarget) {
+                    return;
+                  }
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    void motionRef.current?.open(index);
+                  }
+                }}
               >
                 <span className="sol folder-tab">
                   <span className="folder-tab-label">
-                    <span className="n">#{index + 1}</span>
+                    <span className="n">{index + 1}</span>
                   </span>
                 </span>
                 <span className="caja">
                   <span className="abierto">
                     <b>{proposal.title}</b>
                     <span className="sint">{firstSentence(proposal.description)}</span>
+                    <button
+                      className="marca-path"
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onToggle(proposal.id);
+                      }}
+                    >
+                      <span className="marca-ico" aria-hidden="true">
+                        {selected ? "✓" : "+"}
+                      </span>
+                      {selected ? "Selected" : "Select path"}
+                    </button>
                     <span className="pie">
                       <span className="ae-route-meta">
                         {estimateLine(proposal)}
@@ -697,15 +663,7 @@ function Paths({
                     </span>
                   </span>
                 </span>
-              </button>
-              <button
-                className="marca-path"
-                type="button"
-                aria-pressed={selected}
-                onClick={() => onToggle(proposal.id)}
-              >
-                {selected ? "Selected" : "Choose this path"}
-              </button>
+              </div>
             </article>
             );
           })}
@@ -724,7 +682,7 @@ function Paths({
             >
               <span className="folder-tab">
                 <span className="folder-tab-label">
-                  <span className="n">#{index + 1}</span>
+                  <span className="n">{index + 1}</span>
                 </span>
               </span>
               <div className="ae-route-spread">
@@ -752,11 +710,7 @@ function Paths({
                     ) : null}
                   </div>
                 </div>
-                <RoutePaperStack
-                  proposal={proposal}
-                  paperPage={openId === proposal.id ? paperPage : 0}
-                  onGoPaperPage={goPaperPage}
-                />
+                <RoutePaper proposal={proposal} />
                 <div className="ae-route-actions">
                   <button
                     className="btn ae-route-choose"
@@ -766,15 +720,6 @@ function Paths({
                   >
                     Choose &amp; Confirm this path
                     <span className="ar" aria-hidden="true" />
-                  </button>
-                  <button
-                    className="ae-route-close"
-                    type="button"
-                    onClick={() => {
-                      motionRef.current?.close(false);
-                    }}
-                  >
-                    Back to learning paths
                   </button>
                 </div>
               </div>

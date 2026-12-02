@@ -1,19 +1,112 @@
 .landing.course-outline-screen .cur {
   flex: 1;
-  width: min(1180px, calc(100% - 96px));
-  margin: 0 auto;
-  padding: clamp(24px, 3vw, 40px) 0 72px;
+  width: min(1280px, calc(100% - 64px));
+  margin: 8px auto 48px;
+  padding: 0 0 72px;
   color: var(--m-1);
 }
 
-.landing.course-outline-screen .cur > header {
+.landing.course-outline-screen .archivo {
+  --ink: #fff;
+  --ink-2: rgba(255, 255, 255, 0.78);
+  --ink-3: rgba(255, 255, 255, 0.62);
+  --line: rgba(255, 255, 255, 0.28);
   position: relative;
+}
+
+.landing.course-outline-screen .archivo.claro {
+  --ink: #111;
+  --ink-2: rgba(17, 17, 17, 0.72);
+  --ink-3: rgba(17, 17, 17, 0.55);
+  --line: rgba(17, 17, 17, 0.18);
+}
+
+.landing.course-outline-screen .archive-tab {
+  --tabc: var(--archive, var(--noche-2));
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 36px);
+  min-height: var(--folder-tab-height);
+  margin: 0 0 -1px 18px;
+  padding: 10px 20px;
+  border-radius: var(--folder-tab-radius) var(--folder-tab-radius) 0 0;
+  background: var(--tabc);
+  color: var(--marfil);
+  font-family: var(--font-editorial), Georgia, serif;
+  font-size: calc(16px * var(--ft, 1));
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+}
+
+.landing.course-outline-screen .archive-tab::before,
+.landing.course-outline-screen .archive-tab::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  display: block;
+  width: var(--folder-tab-shoulder);
+  height: var(--folder-tab-shoulder);
+  pointer-events: none;
+}
+
+.landing.course-outline-screen .archive-tab::before {
+  right: 100%;
+  background: radial-gradient(
+    circle at 0 0,
+    transparent calc(var(--folder-tab-shoulder) - 0.5px),
+    var(--tabc) var(--folder-tab-shoulder)
+  );
+}
+
+.landing.course-outline-screen .archive-tab::after {
+  left: 100%;
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent calc(var(--folder-tab-shoulder) - 0.5px),
+    var(--tabc) var(--folder-tab-shoulder)
+  );
+}
+
+.landing.course-outline-screen .archive-tab .folder-tab-label {
+  overflow: visible;
+  text-overflow: unset;
+  white-space: nowrap;
+}
+
+.landing.course-outline-screen .archivo.claro .archive-tab {
+  color: var(--tinta);
+}
+
+.landing.course-outline-screen .carpeta {
+  padding: 22px 18px 28px;
+  border-radius: 0 10px 10px 10px;
+  background: var(--archive, var(--noche-2));
+}
+
+.landing.course-outline-screen .hoja {
+  padding: clamp(20px, 2.4vw, 36px) clamp(18px, 2.4vw, 32px) clamp(12px, 2vw, 20px);
+  border-radius: 2px;
+  background: var(--archive, var(--noche-2));
+  color: var(--ink);
+}
+
+.landing.course-outline-screen .titulo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 28px;
+  margin: 0 0 18px;
 }
 
 .landing.course-outline-screen .cur .k {
   display: block;
   margin-bottom: 22px;
-  color: var(--m-3);
+  color: var(--ink-3);
   font-family: var(--font-ui);
   font-size: calc(10px * var(--ft, 1));
   font-weight: 700;
@@ -21,10 +114,28 @@
   text-transform: uppercase;
 }
 
+.landing.course-outline-screen .sello-g {
+  position: static;
+  flex: none;
+  width: clamp(88px, 9vw, 120px);
+  height: auto;
+  margin: 4px 0 0;
+  color: var(--ink);
+  opacity: 0.9;
+  transform: rotate(-9deg);
+  pointer-events: none;
+}
+
+.landing.course-outline-screen .archivo.claro .sello-g {
+  color: var(--borgona);
+}
+
 .landing.course-outline-screen .cur h1 {
-  max-width: 50%;
-  margin: 0 0 18px;
-  color: var(--m-1);
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  color: var(--ink);
   font-family: var(--font-editorial), Georgia, serif;
   font-weight: 400;
   font-size: clamp(calc(32px * var(--ft, 1)), calc(3.4vw * var(--ft, 1)), calc(50px * var(--ft, 1)));
@@ -35,17 +146,35 @@
 .landing.course-outline-screen .cur .sub {
   max-width: 58ch;
   margin: 0 0 18px;
-  color: var(--m-2);
+  color: var(--ink-2);
   font-family: var(--font-ui);
   font-size: calc(16px * var(--ft, 1));
   line-height: 1.55;
 }
 
+.landing.course-outline-screen .cabecera {
+  padding-bottom: clamp(22px, 2.6vw, 32px);
+  border-bottom: 1px solid var(--line);
+}
+
+.landing.course-outline-screen .cabecera .btn {
+  margin-top: 18px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+
+.landing.course-outline-screen .cabecera .btn:hover,
+.landing.course-outline-screen .cabecera .btn:active {
+  background: transparent;
+  color: var(--ink);
+}
+
 .landing.course-outline-screen .cur .cifras {
   margin: 0;
-  padding-bottom: clamp(22px, 2.6vw, 32px);
-  border-bottom: 1px solid rgba(37, 42, 64, 0.22);
-  color: var(--m-3);
+  padding-bottom: 0;
+  border-bottom: 0;
+  color: var(--ink-3);
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: calc(11px * var(--ft, 1));
   letter-spacing: 0.08em;
@@ -57,16 +186,16 @@
   grid-template-columns: 84px minmax(0, 1fr);
   column-gap: clamp(16px, 2.4vw, 36px);
   padding: clamp(22px, 2.8vw, 36px) 0;
-  border-bottom: 1px solid rgba(37, 42, 64, 0.14);
+  border-bottom: 1px solid var(--line);
 }
 
-.landing.course-outline-screen .cur-mod:last-of-type {
-  border-bottom: 1px solid rgba(37, 42, 64, 0.22);
+.landing.course-outline-screen .cur-mod:not(:has(+ .cur-mod)) {
+  border-bottom: 0;
 }
 
 .landing.course-outline-screen .cur-mod .n {
   padding-top: 0;
-  color: var(--m-2);
+  color: var(--ink-2);
   font-family: var(--font-editorial), Georgia, serif;
   font-size: clamp(calc(30px * var(--ft, 1)), calc(3vw * var(--ft, 1)), calc(42px * var(--ft, 1)));
   line-height: 1;
@@ -76,7 +205,7 @@
 
 .landing.course-outline-screen .cur-mod h2 {
   margin: 0 0 8px;
-  color: var(--m-1);
+  color: var(--ink);
   font-family: var(--font-editorial), Georgia, serif;
   font-weight: 400;
   font-size: calc(25px * var(--ft, 1));
@@ -90,7 +219,7 @@
   align-items: center;
   gap: 10px;
   margin: 0 0 16px;
-  color: var(--m-2);
+  color: var(--ink-2);
   font-family: var(--font-ui);
   font-size: calc(13px * var(--ft, 1));
   line-height: 1.4;
@@ -100,8 +229,8 @@
   flex: none;
   width: 14px;
   height: 14px;
-  border: 1.5px solid rgba(37, 42, 64, 0.18);
-  border-top-color: var(--borgona);
+  border: 1.5px solid var(--line);
+  border-top-color: var(--ink);
   border-radius: 50%;
   animation: course-outline-spin 0.8s linear infinite;
 }
@@ -171,6 +300,17 @@
   background: rgba(37, 42, 64, 0.06);
 }
 
+.landing.course-outline-screen .archivo:not(.claro) .cur-mod .est-m {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.landing.course-outline-screen .archivo:not(.claro) .ren .esq .bar,
+.landing.course-outline-screen .archivo:not(.claro) .ren .esq .bar + .bar,
+.landing.course-outline-screen .archivo:not(.claro) .ren .esq.vivo .bar {
+  background: rgba(255, 255, 255, 0.16);
+}
+
 .landing.course-outline-screen .module-detail {
   max-width: 64ch;
   margin: 0 0 16px;
@@ -185,7 +325,7 @@
   gap: 16px;
   width: fit-content;
   min-height: 40px;
-  color: var(--m-2);
+  color: var(--ink-2);
   cursor: pointer;
   list-style: none;
 }
@@ -206,12 +346,12 @@
 
 .landing.course-outline-screen .module-detail p {
   margin: 8px 0 16px;
-  color: var(--m-2);
+  color: var(--ink-2);
 }
 
 .landing.course-outline-screen .module-detail h3 {
   margin: 4px 0 8px;
-  color: var(--m-3);
+  color: var(--ink-3);
   font-family: var(--font-ui);
   font-size: calc(11px * var(--ft, 1));
   font-weight: 700;
@@ -228,7 +368,7 @@
 .landing.course-outline-screen .module-detail li {
   display: list-item;
   margin: 0 0 8px;
-  color: var(--m-2);
+  color: var(--ink-2);
 }
 
 .landing.course-outline-screen .ren {
@@ -239,14 +379,63 @@
 }
 
 .landing.course-outline-screen .ren > li {
-  border-top: 1px solid rgba(37, 42, 64, 0.14);
+  border-top: 1px solid var(--line);
 }
 
 .landing.course-outline-screen .ren > li:last-child {
-  border-bottom: 1px solid rgba(37, 42, 64, 0.14);
+  border-bottom: 1px solid var(--line);
+}
+
+.landing.course-outline-screen .see-more > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 13px 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: calc(12px * var(--ft, 1));
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.landing.course-outline-screen .see-more > button:hover {
+  color: var(--ink);
+}
+
+.landing.course-outline-screen .see-more > button:focus-visible {
+  outline: 2px solid var(--borgona);
+  outline-offset: 3px;
+}
+
+.landing.course-outline-screen .see-more .plus {
+  font-size: calc(16px * var(--ft, 1));
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.landing.course-outline-screen .see-more .extras {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing.course-outline-screen .see-more .extras > li {
+  border-top: 1px solid var(--line);
+}
+
+.landing.course-outline-screen .see-more .extras > li:last-child {
+  border-bottom: 0;
 }
 
 .landing.course-outline-screen .ren > li > a,
+.landing.course-outline-screen .see-more .extras > li > a,
 .landing.course-outline-screen .ren .fila {
   display: flex;
   align-items: baseline;
@@ -257,11 +446,13 @@
   text-decoration: none;
 }
 
-.landing.course-outline-screen .ren > li > a {
+.landing.course-outline-screen .ren > li > a,
+.landing.course-outline-screen .see-more .extras > li > a {
   transition: padding-left 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.landing.course-outline-screen .ren > li > a:hover {
+.landing.course-outline-screen .ren > li > a:hover,
+.landing.course-outline-screen .see-more .extras > li > a:hover {
   padding-left: 8px;
 }
 
@@ -269,7 +460,7 @@
   flex: none;
   width: 30px;
   margin: 0;
-  color: var(--m-3);
+  color: var(--ink-3);
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: calc(10.5px * var(--ft, 1));
   font-weight: 400;
@@ -280,7 +471,7 @@
 .landing.course-outline-screen .ren .t {
   flex: 1;
   min-width: 0;
-  color: var(--m-1);
+  color: var(--ink);
   font-family: var(--font-ui);
   font-size: calc(15px * var(--ft, 1));
   line-height: 1.4;
@@ -288,7 +479,7 @@
 
 .landing.course-outline-screen .ren .d {
   flex: none;
-  color: var(--m-3);
+  color: var(--ink-3);
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: calc(10.5px * var(--ft, 1));
   letter-spacing: 0.06em;
@@ -296,7 +487,7 @@
 }
 
 .landing.course-outline-screen .ren li.nog .t {
-  color: var(--m-3);
+  color: var(--ink-3);
 }
 
 .landing.course-outline-screen .ren li.nog .d {
@@ -306,15 +497,15 @@
 }
 
 .landing.course-outline-screen .ren li.comp .t {
-  color: var(--m-2);
+  color: var(--ink-2);
 }
 
 .landing.course-outline-screen .ren li.comp .k {
-  color: var(--m-3);
+  color: var(--ink-3);
 }
 
 .landing.course-outline-screen .ren li.nog.comp .t {
-  color: var(--m-3);
+  color: var(--ink-3);
 }
 
 .landing.course-outline-screen .ren li.esq .fila {
@@ -376,7 +567,7 @@
 
 .landing.course-outline-screen .pie-c .nota {
   max-width: 44ch;
-  color: var(--m-3);
+  color: var(--ink-3);
   font-family: var(--font-ui);
   font-size: calc(13px * var(--ft, 1));
   line-height: 1.5;
@@ -385,7 +576,7 @@
 .landing.course-outline-screen .aviso {
   max-width: 62ch;
   margin: 20px 0 clamp(24px, 3vw, 36px);
-  color: var(--m-2);
+  color: var(--ink-2);
   font-size: calc(15px * var(--ft, 1));
   line-height: 1.55;
 }
@@ -402,7 +593,7 @@
   max-width: 62ch;
   margin-top: clamp(28px, 3.4vw, 44px);
   padding-top: 18px;
-  border-top: 1px solid rgba(37, 42, 64, 0.14);
+  border-top: 1px solid var(--line);
 }
 
 .landing.course-outline-screen .sintesis h2 {
@@ -427,12 +618,6 @@
   line-height: 1.5;
 }
 
-.landing.course-outline-screen .cur-diag {
-  margin-top: 40px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(37, 42, 64, 0.14);
-}
-
 .landing.course-outline-screen .form-avisos {
   margin-top: 24px;
 }
@@ -441,6 +626,14 @@
   .landing.course-outline-screen .cur {
     width: calc(100% - 24px);
     padding: 24px 0 calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .landing.course-outline-screen .titulo {
+    gap: 16px;
+  }
+
+  .landing.course-outline-screen .sello-g {
+    width: 72px;
   }
 
   .landing.course-outline-screen .cur h1 {
@@ -465,6 +658,7 @@
   }
 
   .landing.course-outline-screen .ren > li > a,
+  .landing.course-outline-screen .see-more .extras > li > a,
   .landing.course-outline-screen .ren .fila {
     gap: 10px;
     padding: 12px 0;

@@ -744,9 +744,12 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
 function ReformulateIntention({
   busy = false,
   onReset,
+  rewrite = false,
 }: {
   busy?: boolean;
   onReset: () => void;
+  /** Recovery screen: outlined control, same shape as the primary button. */
+  rewrite?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const titleId = useId();
@@ -768,12 +771,13 @@ function ReformulateIntention({
   return (
     <>
       <button
-        className="reform-link"
+        className={rewrite ? "btn fantasma" : "reform-link"}
         type="button"
         disabled={busy}
         onClick={() => setOpen(true)}
       >
-        Reformulate your intention
+        {rewrite ? <span className="ar izq" aria-hidden="true" /> : null}
+        {rewrite ? "Rewrite your question" : "Reformulate your intention"}
       </button>
       {open ? (
         <div className="reform-modal">
@@ -965,7 +969,7 @@ function IncompatibleIntention({
   return (
     <div className="recovery">
       <section className="caminos-h">
-        <CourseStepLabel label="Suggested subjects" tight />
+        <CourseStepLabel step={1} label="Onboarding (Suggested subjects)" tight />
         <h2>
           {alternatives.length > 0
             ? "Three ways into your question"
@@ -1028,7 +1032,7 @@ function IncompatibleIntention({
               <span className="ar" aria-hidden="true" />
             </button>
           ) : null}
-          <ReformulateIntention busy={busy} onReset={onStartOver} />
+          <ReformulateIntention busy={busy} onReset={onStartOver} rewrite />
           <span className="nota">
             {selected === null
               ? "Choose a folder to continue, or return to your question."
@@ -1210,7 +1214,7 @@ function PrecisionPanel({ request, busy, onChoose, onReset }: PrecisionPanelProp
 
   return (
     <article className="refine">
-      <CourseStepLabel label="Refine your subject" />
+      <CourseStepLabel step={1} label="Onboarding (Refine your subject)" tight />
 
       <h1 className="t" id="precision-label">
         Where should we look closer?

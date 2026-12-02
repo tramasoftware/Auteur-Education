@@ -98,6 +98,10 @@
     padding-bottom: calc(108px + env(safe-area-inset-bottom));
   }
 
+  .landing.course-setup.onboarding-screen:not(.ae-has-mobile-nav) .question-main:has(.recovery) {
+    padding-bottom: calc(210px + env(safe-area-inset-bottom));
+  }
+
   .landing.onboarding-screen .pie-l,
   .landing.onboarding-screen .refine .pie-go,
   .landing.onboarding-screen .cierre-o > .acciones,
@@ -119,6 +123,13 @@
     padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
     border-top: 1px solid rgba(37, 42, 64, 0.12);
     background: #fff;
+  }
+
+  .landing.onboarding-screen .recovery .cierre-o {
+    margin-top: 12px;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-top: 0;
   }
 
   .landing.onboarding-screen .pie-l .btn,
@@ -171,19 +182,6 @@
 @media (max-width: 640px) {
   .landing.course-setup.onboarding-screen:not(.ae-has-mobile-nav) .question-main {
     padding-bottom: calc(88px + env(safe-area-inset-bottom));
-  }
-
-  .landing.course-setup.onboarding-screen:not(.ae-has-mobile-nav) .question-main:has(.recovery) {
-    padding-bottom: calc(12px + env(safe-area-inset-bottom));
-  }
-
-  .landing.onboarding-screen .recovery .cierre-o > .acciones {
-    position: static;
-    right: auto;
-    bottom: auto;
-    left: auto;
-    z-index: auto;
-    background: transparent;
   }
 }
 

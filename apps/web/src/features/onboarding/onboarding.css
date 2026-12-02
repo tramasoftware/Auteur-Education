@@ -29,6 +29,7 @@
   display: inline-flex;
   align-items: center;
   justify-self: start;
+  min-width: 0;
   min-height: 44px;
   color: var(--m-2);
   font-size: calc(10px * var(--ft, 1));
@@ -40,6 +41,10 @@
 
 .landing.course-setup .back:hover {
   color: var(--m-1);
+}
+
+.landing.course-setup .back.is-path-back {
+  letter-spacing: 0.08em;
 }
 
 .landing.course-setup .ar {
@@ -88,6 +93,62 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+.landing.course-setup .donde.donde-account {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+  color: var(--m-1);
+  font-size: calc(13px * var(--ft, 1));
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.landing.course-setup .reader-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.landing.course-setup .reader-account-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.landing.course-setup .reader-account .avatar {
+  display: inline-grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  place-items: center;
+}
+
+.landing.course-setup .reader-account .avatar img,
+.landing.course-setup .reader-account .avatar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.landing.course-setup .reader-account:hover .avatar {
+  outline: 1px solid var(--m-1);
+  outline-offset: -1px;
+}
+
+.landing.course-setup .reader-account:focus-visible {
+  outline: 2px solid var(--borgona);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 .landing.onboarding-screen .preg {
@@ -832,11 +893,40 @@
   display: flex;
   flex-direction: column;
   padding-top: 36px;
-  color: var(--tinta);
+  color: var(--ink, var(--tinta));
+}
+
+/* Folder fills follow the reference screen, in that order. The active tone is a darker step of the same color. */
+.landing.onboarding-screen .recovery .lomo:nth-child(1) {
+  --fill: #c6d4df;
+  --fill-on: #8eabbe;
+  --ink: #191c37;
+  --ink-soft: rgba(25, 28, 55, 0.82);
+  --ink-faint: rgba(25, 28, 55, 0.62);
+  --line: rgba(25, 28, 55, 0.18);
+}
+
+.landing.onboarding-screen .recovery .lomo:nth-child(2) {
+  --fill: #4a3034;
+  --fill-on: #2a181b;
+  --ink: #f9f8f7;
+  --ink-soft: rgba(249, 248, 247, 0.88);
+  --ink-faint: rgba(249, 248, 247, 0.68);
+  --line: rgba(249, 248, 247, 0.22);
+}
+
+.landing.onboarding-screen .recovery .lomo:nth-child(3) {
+  --fill: #d8d2c8;
+  --fill-on: #b3ab9f;
+  --ink: #191c37;
+  --ink-soft: rgba(25, 28, 55, 0.82);
+  --ink-faint: rgba(25, 28, 55, 0.62);
+  --line: rgba(25, 28, 55, 0.18);
 }
 
 .landing.onboarding-screen .recovery .sol {
-  --tabc: #b3c3d0;
+  --tabc: var(--fill, #c6d4df);
+  color: var(--ink, var(--tinta));
   position: absolute;
   top: 0;
   left: 16px;
@@ -850,7 +940,6 @@
   border: 0;
   border-radius: 12px 12px 0 0;
   background: var(--tabc);
-  color: var(--tinta);
   font-family: var(--font-editorial), Georgia, serif;
   font-size: calc(15px * var(--ft, 1));
   font-weight: 400;
@@ -899,9 +988,9 @@
   flex: 1;
   flex-direction: column;
   border-radius: 6px;
-  background: #c6d4df;
+  background: var(--fill, #c6d4df);
+  color: var(--ink, var(--tinta));
   transition:
-    background 300ms ease,
     color 300ms ease,
     transform 250ms ease;
 }
@@ -932,7 +1021,6 @@
 
 .landing.onboarding-screen .recovery .pick b {
   display: block;
-  max-width: 22ch;
   margin-bottom: 12px;
   font-family: var(--font-editorial), Georgia, serif;
   font-size: clamp(calc(22px * var(--ft, 1)), calc(2vw * var(--ft, 1)), calc(28px * var(--ft, 1)));
@@ -942,10 +1030,9 @@
 }
 
 .landing.onboarding-screen .recovery .sint {
-  display: block;
-  max-width: 42ch;
+  display: none;
   margin: 0 0 16px;
-  color: rgba(37, 42, 64, 0.82);
+  color: var(--ink-soft, rgba(37, 42, 64, 0.82));
   font-family: var(--font-ui);
   font-size: calc(14.5px * var(--ft, 1));
   line-height: 1.55;
@@ -974,10 +1061,14 @@
   content: " −";
 }
 
+.landing.onboarding-screen .recovery .lomo.abierta .sint {
+  display: block;
+}
+
 .landing.onboarding-screen .recovery .mas {
   margin: 0 0 16px;
   padding-top: 16px;
-  border-top: 1px solid rgba(37, 42, 64, 0.18);
+  border-top: 1px solid var(--line, rgba(37, 42, 64, 0.18));
 }
 
 .landing.onboarding-screen .recovery .mas dl {
@@ -992,7 +1083,7 @@
 
 .landing.onboarding-screen .recovery .mas dt {
   padding-top: 3px;
-  color: rgba(37, 42, 64, 0.6);
+  color: var(--ink-faint, rgba(37, 42, 64, 0.6));
   font-size: calc(9px * var(--ft, 1));
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -1001,7 +1092,7 @@
 
 .landing.onboarding-screen .recovery .mas dd {
   margin: 0;
-  color: rgba(37, 42, 64, 0.88);
+  color: var(--ink-soft, rgba(37, 42, 64, 0.88));
 }
 
 .landing.onboarding-screen .recovery .editor .plano {
@@ -1013,7 +1104,7 @@
 .landing.onboarding-screen .recovery .editor-label {
   display: block;
   margin-bottom: 8px;
-  color: rgba(37, 42, 64, 0.6);
+  color: var(--ink-faint, rgba(37, 42, 64, 0.6));
   font-family: var(--font-ui);
   font-size: calc(9px * var(--ft, 1));
   font-weight: 600;
@@ -1037,7 +1128,7 @@
   justify-content: flex-end;
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid rgba(37, 42, 64, 0.18);
+  border-top: 1px solid var(--line, rgba(37, 42, 64, 0.18));
 }
 
 .landing.onboarding-screen .recovery .marca {
@@ -1047,7 +1138,7 @@
   padding: 10px 4px 10px 12px;
   border: 0;
   background: none;
-  color: var(--m-1);
+  color: var(--ink, var(--m-1));
   font-family: var(--font-ui);
   font-size: calc(9.5px * var(--ft, 1));
   font-weight: 600;
@@ -1062,67 +1153,49 @@
 }
 
 .landing.onboarding-screen .recovery .lomo.is-on .caja {
-  background: var(--noche-2);
-  color: #f2f0ef;
+  background: var(--fill-on, var(--noche-2));
 }
 
 .landing.onboarding-screen .recovery .lomo.is-on .sol {
-  --tabc: var(--noche-3);
-  color: rgba(242, 240, 239, 0.9);
+  --tabc: var(--fill-on, var(--noche-3));
 }
 
-.landing.onboarding-screen .recovery .lomo.is-on .sint,
-.landing.onboarding-screen .recovery .lomo.is-on .mas dd {
-  color: rgba(242, 240, 239, 0.88);
+.landing.onboarding-screen .recovery .plano textarea {
+  color: var(--ink, var(--m-1));
+  border-bottom-color: var(--line, rgba(37, 42, 64, 0.3));
 }
 
-.landing.onboarding-screen .recovery .lomo.is-on .mas,
-.landing.onboarding-screen .recovery .lomo.is-on .pie {
-  border-top-color: rgba(242, 240, 239, 0.16);
+.landing.onboarding-screen .recovery .plano textarea:focus {
+  border-bottom-color: var(--ink, var(--m-1));
 }
 
-.landing.onboarding-screen .recovery .lomo.is-on .mas dt,
-.landing.onboarding-screen .recovery .lomo.is-on .editor .plano span,
-.landing.onboarding-screen .recovery .lomo.is-on .editor-label {
-  color: rgba(242, 240, 239, 0.62);
+.landing.onboarding-screen .recovery .niv {
+  border-color: var(--line, rgba(37, 42, 64, 0.22));
 }
 
-.landing.onboarding-screen .recovery .lomo.is-on .marca {
-  color: #f2f0ef;
+.landing.onboarding-screen .recovery .niv b,
+.landing.onboarding-screen .recovery .niv small {
+  color: var(--ink, var(--m-1));
 }
 
-.landing.onboarding-screen .recovery .lomo.is-on .plano textarea {
-  color: #f2f0ef;
-  border-bottom-color: rgba(242, 240, 239, 0.4);
+.landing.onboarding-screen .recovery .niv .c {
+  border-color: var(--ink-soft, rgba(37, 42, 64, 0.5));
 }
 
-.landing.onboarding-screen .recovery .lomo.is-on .niv {
-  border-color: rgba(242, 240, 239, 0.35);
+.landing.onboarding-screen .recovery .niv .c::after {
+  background: var(--ink, var(--m-1));
 }
 
-.landing.onboarding-screen .recovery .lomo.is-on .niv b,
-.landing.onboarding-screen .recovery .lomo.is-on .niv small {
-  color: rgba(242, 240, 239, 0.9);
-}
-
-.landing.onboarding-screen .recovery .lomo.is-on .niv .c {
-  border-color: rgba(242, 240, 239, 0.7);
-}
-
-.landing.onboarding-screen .recovery .lomo.is-on .niv .c::after {
-  background: #f2f0ef;
-}
-
-.landing.onboarding-screen .recovery .lomo.is-on .niv:has(input:checked) {
-  border-color: #f2f0ef;
-  background: rgba(255, 255, 255, 0.08);
+.landing.onboarding-screen .recovery .niv:has(input:checked) {
+  border-color: var(--ink, var(--m-1));
+  background: color-mix(in srgb, var(--ink, #191c37) 8%, transparent);
 }
 
 .landing.onboarding-screen .recovery .cierre-o {
   position: relative;
   z-index: 0;
-  margin-top: 28px;
-  padding-top: 8px;
+  margin-top: 12px;
+  padding-top: 22px;
   padding-bottom: 28px;
   border-top: 1px solid rgba(37, 42, 64, 0.1);
 }
@@ -1141,8 +1214,9 @@
 .landing.onboarding-screen .recovery .btn.fantasma {
   background: none;
   color: var(--tinta);
-  outline: 1px solid rgba(37, 42, 64, 0.3);
+  outline: 1px solid #111;
   outline-offset: -1px;
+  text-decoration: none;
 }
 
 .landing.onboarding-screen .recovery .btn.fantasma:hover:not(:disabled) {
@@ -1448,6 +1522,10 @@
     width: 100%;
   }
 
+  .landing.onboarding-screen .recovery .sint {
+    display: block;
+  }
+
   .landing.onboarding-screen .preg .niveles .niv > small {
     display: none;
   }
@@ -1669,19 +1747,6 @@
     border-top: 0;
   }
 
-  .landing.onboarding-screen .recovery .cierre-o > .acciones {
-    position: static;
-    right: auto;
-    bottom: auto;
-    left: auto;
-    z-index: auto;
-    gap: 12px;
-    margin: 0;
-    padding: 14px 0 calc(12px + env(safe-area-inset-bottom));
-    border-top: 1px solid rgba(37, 42, 64, 0.12);
-    background: transparent;
-  }
-
   .landing.onboarding-screen .recovery .acciones .btn,
   .landing.onboarding-screen .recovery .acciones .reform-link {
     width: 100%;
@@ -1866,5 +1931,36 @@
 
   .landing.onboarding-screen:has(article.lect:not([hidden])) .niveles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .landing.onboarding-screen:has(.refine) .question-main {
+    width: min(1120px, calc(100% - 80px));
+    margin: 20px auto 16px;
+  }
+
+  .landing.onboarding-screen .refine .bajada {
+    margin-top: 12px;
+  }
+
+  .landing.onboarding-screen .refine .cita-l {
+    margin-top: 16px;
+  }
+
+  .landing.onboarding-screen .refine .regla {
+    margin: 16px 0;
+  }
+
+  .landing.onboarding-screen .refine .ops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .landing.onboarding-screen .refine .op {
+    min-height: 0;
+    padding: 14px 16px;
+  }
+
+  .landing.onboarding-screen .refine .campo {
+    margin-top: 16px;
   }
 }

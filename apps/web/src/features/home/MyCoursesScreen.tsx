@@ -6,9 +6,11 @@ import { useCallback, useEffect, useState } from "react";
 import { courses } from "@/lib/api";
 import {
   byCreation,
+  FOLDER_COLORS,
   folderStatusLabel,
   inProgressCount,
   inProgressCourses,
+  pad,
   readingCardCopy,
   resumeHref,
 } from "@/lib/course-progress";
@@ -24,22 +26,6 @@ import type { CourseList, CourseProgress, LibraryCourse } from "@/types/generato
 import { LearningStatusLine } from "./LearningStatusLine";
 import { MemberFrame } from "./MemberFrame";
 
-/** Muted folder colors. The oldest course is always the first swatch.
- *  Each newer course takes the next swatch. Past the last one, the list repeats.
- */
-const FOLDER_COLORS = [
-  { color: "#C6D4DF", claro: true },
-  { color: "#372018", claro: false },
-  { color: "#D4CBC2", claro: true },
-  { color: "#191C37", claro: false },
-  { color: "#C5C0B4", claro: true },
-  { color: "#3D2C2A", claro: false },
-  { color: "#B7C4CE", claro: true },
-  { color: "#243044", claro: false },
-  { color: "#D8D2C8", claro: true },
-  { color: "#4A3034", claro: false },
-] as const;
-
 type FolderCourse = {
   id: string;
   n: string;
@@ -53,10 +39,6 @@ type FolderCourse = {
   color: string;
   claro: boolean;
 };
-
-function pad(index: number): string {
-  return String(index).padStart(2, "0");
-}
 
 function shortDate(value: string): string {
   const date = new Date(value);

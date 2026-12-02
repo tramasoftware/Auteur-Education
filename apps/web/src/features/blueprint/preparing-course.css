@@ -33,7 +33,9 @@
   max-width: 22ch;
   margin: 0 0 28px;
   color: var(--m-1);
-  font-size: clamp(calc(28px * var(--ft, 1)), calc(3.2vw * var(--ft, 1)), calc(44px * var(--ft, 1)));
+  font-family: var(--font-editorial), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(calc(32px * var(--ft, 1)), calc(3.4vw * var(--ft, 1)), calc(48px * var(--ft, 1)));
   line-height: 1.08;
   letter-spacing: -0.02em;
 }
@@ -216,13 +218,17 @@
 }
 
 .landing.preparing-screen .arma .hoja .tt {
-  display: block;
+  display: -webkit-box;
+  overflow: hidden;
   margin-bottom: 12px;
   color: var(--tinta);
   font-family: var(--font-editorial), Georgia, serif;
   font-size: calc(19px * var(--ft, 1));
   line-height: 1.15;
   letter-spacing: -0.014em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 .landing.preparing-screen .arma .hoja .ln {
@@ -300,6 +306,10 @@
 }
 
 @media (max-width: 920px) {
+  .landing.preparing-screen .gen h1 {
+    font-size: calc(36px * var(--ft, 1));
+  }
+
   .landing.preparing-screen .preparing-main {
     width: calc(100% - 40px);
   }

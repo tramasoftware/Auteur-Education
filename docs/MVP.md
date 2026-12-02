@@ -275,7 +275,7 @@ La estructura es flexible:
 
 Estas cantidades son referencias, no cuotas. Toda estructura debe justificarse por el objetivo y debe evitar relleno o fragmentación artificial.
 
-El usuario no revisa ni aprueba el Blueprint (`DEC-022`). Al elegir la path, la carga de “generando curso” cubre la generación, la confirmación del sistema y el esquema inicial del curso. La vista se abre sola, con los estados de generación, cuando la animación terminó y ese esquema ya existe.
+El usuario no revisa ni aprueba el Blueprint (`DEC-022`). Al elegir la path, la carga de “generando curso” cubre la generación, la confirmación del sistema, el esquema inicial y la primera lección del primer módulo. La vista se abre sola cuando esa lección se puede leer, o cuando su generación falló. El resto del módulo sigue después.
 
 La construcción nunca comienza sin una versión concreta confirmada por el sistema. La revisión en texto libre queda para una versión posterior y no consume créditos si vuelve a existir.
 

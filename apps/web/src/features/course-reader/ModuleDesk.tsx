@@ -15,6 +15,8 @@ import { ErrorNotice } from "@/components/ui";
 import { ApiError, courses, getAccountProfile } from "@/lib/api";
 import { lessonStatusLabel, moduleClosureLabel } from "@/lib/course-progress";
 import { CourseSetupFrame } from "@/features/course-setup/CourseSetupFrame";
+import { ReaderAccountChip } from "./ReaderAccountChip";
+import { useFolderSwatch } from "./useFolderSwatch";
 import type { Course, CourseModule, CourseProgress, Lesson, LessonState, SourceView } from "@/types/generator";
 
 import { KnowledgeCheck } from "./KnowledgeCheck";
@@ -1175,6 +1177,7 @@ function closedLessonCopy(state: LessonState | undefined): string {
 }
 
 export function ModuleDesk({ courseId, moduleId, pane, lessonId }: ModuleDeskProps) {
+  const folder = useFolderSwatch(courseId);
   const [loadedPack, setPack] = useState<ModuleReading | null>(() =>
     peekModuleReading(courseId, moduleId),
   );
@@ -1407,16 +1410,21 @@ export function ModuleDesk({ courseId, moduleId, pane, lessonId }: ModuleDeskPro
 
   return (
     <CourseSetupFrame
-      title="Your course"
+      title={<ReaderAccountChip />}
+      memberHome
       backHref={`/courses/${courseId}`}
-      backLabel="Course"
-      backAriaLabel="Back to the course"
+      backLabel="Course overview"
+      backAriaLabel="Back to the course overview"
       mainClassName="desk-main"
       screenClassName="module-desk"
       showFooter
       mobileNav="courses"
     >
-      <div className="archivo" data-pane={pane}>
+      <div
+        className={folder?.claro ? "archivo claro" : "archivo"}
+        data-pane={pane}
+        style={folder ? { ["--archive" as string]: folder.color } : undefined}
+      >
         <Link className="archive-tab" href={`/courses/${courseId}`}>
           <span className="folder-tab-label">{course?.title ?? "Your course"}</span>
         </Link>

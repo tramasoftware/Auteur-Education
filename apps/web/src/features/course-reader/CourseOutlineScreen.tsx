@@ -5,17 +5,13 @@ import type { ReactNode } from "react";
 import { CourseSetupFrame } from "@/features/course-setup/CourseSetupFrame";
 
 import "./course-outline.css";
+import { ReaderAccountChip } from "./ReaderAccountChip";
 
-export function CourseOutlineScreen({
-  children,
-  title,
-}: {
-  children: ReactNode;
-  title: string;
-}) {
+export function CourseOutlineScreen({ children }: { children: ReactNode }) {
   return (
     <CourseSetupFrame
-      title={title}
+      title={<ReaderAccountChip />}
+      memberHome
       backHref="/my-courses"
       backLabel="My courses"
       backAriaLabel="Back to My courses"

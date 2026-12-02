@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { ErrorNotice } from "@/components/ui";
 import { courses } from "@/lib/api";
@@ -36,7 +36,7 @@ function courseStillBuilding(status: CourseStatus): boolean {
 }
 
 import { CourseOutlineScreen } from "./CourseOutlineScreen";
-import { DiagnosticsPanel } from "./DiagnosticsPanel";
+import { useFolderSwatch } from "./useFolderSwatch";
 import {
   afterReadingWrites,
   loadCourseProgress,
@@ -204,37 +204,6 @@ function moduleStatusLabel(state: ModuleState, learning: LearningStatus | null):
   }
 }
 
-function courseHeaderStatus(course: Course | null): string {
-  if (!course) {
-    return "Your course";
-  }
-  const inProgress = course.modules.find((module) =>
-    IN_PROGRESS.includes(module.state),
-  );
-  if (inProgress) {
-    return (
-      learnerActivity(course.current_activity) ??
-      (inProgress.state === "writing"
-        ? `Writing module ${pad(inProgress.index)}`
-        : `Preparing module ${pad(inProgress.index)}`)
-    );
-  }
-  if (course.current_activity === "Writing final synthesis") {
-    return "Writing final synthesis";
-  }
-  if (course.current_activity === "Auditing course") {
-    return "Reviewing";
-  }
-  if (course.state === "complete") {
-    const lessons = course.modules.reduce((sum, module) => sum + module.lesson_count, 0);
-    return `${lessons} lessons`;
-  }
-  if (course.state === "failed") {
-    return "Could not be finished";
-  }
-  return "Your course";
-}
-
 /** Immediate outline while retry is still waiting on the API. */
 function asQueuedRetry(current: Course): Course {
   return {
@@ -297,7 +266,7 @@ function cifraLine(course: Course, progress: CourseProgress | null): string {
 function pieNote(course: Course, building: boolean): string | null {
   if (building) {
     const step = learnerActivity(course.current_activity);
-    if (step) {
+    if (step && !step.startsWith("Demo build limit reached")) {
       return step;
     }
   }
@@ -321,7 +290,93 @@ function pieNote(course: Course, building: boolean): string | null {
   if (course.state === "complete") {
     return "Continue at your own pace.";
   }
-  return course.current_activity;
+  const note = course.current_activity;
+  if (note?.startsWith("Demo build limit reached")) {
+    return null;
+  }
+  return note;
+}
+
+function CourseSeal() {
+  const ringId = `course-seal-${useId().replace(/:/g, "")}`;
+  return (
+    <svg className="sello-g" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <path id={ringId} d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0" />
+      </defs>
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="50" cy="50" r="27" fill="none" stroke="currentColor" strokeWidth="1" />
+      <text
+        fontFamily="var(--font-ui), Inter, Arial, sans-serif"
+        fontSize="8.2"
+        fontWeight="600"
+        letterSpacing="1.7"
+        fill="currentColor"
+      >
+        <textPath href={`#${ringId}`} textLength="221" lengthAdjust="spacing">
+          AUTEUR · EDUCATION · WRITTEN FOR YOU ·{" "}
+        </textPath>
+      </text>
+      <text
+        x="50"
+        y="47"
+        textAnchor="middle"
+        fontFamily="var(--font-editorial), Georgia, serif"
+        fontSize="12.5"
+        fill="currentColor"
+      >
+        A course
+      </text>
+      <text
+        x="50"
+        y="61"
+        textAnchor="middle"
+        fontFamily="var(--font-editorial), Georgia, serif"
+        fontSize="10.5"
+        fill="currentColor"
+      >
+        by Auteur
+      </text>
+    </svg>
+  );
+}
+
+function SeeMore({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <li className={open ? "see-more is-open" : "see-more"}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span>See more</span>
+        <span className="plus" aria-hidden="true">
+          {open ? "−" : "+"}
+        </span>
+      </button>
+      {open ? <ol className="extras">{children}</ol> : null}
+    </li>
+  );
+}
+
+function OutlineFolder({ courseId, children }: { courseId: string; children: ReactNode }) {
+  const swatch = useFolderSwatch(courseId);
+  const style = (
+    swatch ? { ["--archive" as string]: swatch.color } : undefined
+  ) as CSSProperties | undefined;
+  return (
+    <div className={swatch?.claro ? "archivo claro" : "archivo"} style={style}>
+      <span className="archive-tab">
+        <span className="folder-tab-label">
+          {swatch ? `Your course ${swatch.number}` : "Your course"}
+        </span>
+      </span>
+      <div className="carpeta">
+        <div className="hoja">{children}</div>
+      </div>
+    </div>
+  );
 }
 
 function SkeletonRows({
@@ -508,7 +563,11 @@ function ModuleSection({
                   <li key={lesson.id} className={readable ? undefined : "nog"}>
                     {readable ? (
                       <Link
-                        href={`/courses/${courseId}/modules/${module.id}/lessons/${lesson.id}`}
+                        href={
+                          lesson.index === 1
+                            ? `/courses/${courseId}/modules/${module.id}`
+                            : `/courses/${courseId}/modules/${module.id}/lessons/${lesson.id}`
+                        }
                       >
                         <span className="k">{pad(lesson.index)}</span>
                         <span className="t">{lesson.title}</span>
@@ -526,7 +585,7 @@ function ModuleSection({
                 );
               })}
               {ready ? (
-                <>
+                <SeeMore>
                   {module.has_synthesis ? (
                     <OutlineExtraLink
                       href={`/courses/${courseId}/modules/${module.id}/synthesis`}
@@ -549,18 +608,22 @@ function ModuleSection({
                       title="Knowledge Check"
                     />
                   ) : null}
-                </>
+                </SeeMore>
               ) : (
-                <PendingExtras
-                  synthesis={moduleClosureLabel(module, activity, "synthesis")}
-                  quiz={moduleClosureLabel(module, activity, "quiz")}
-                />
+                <SeeMore>
+                  <PendingExtras
+                    synthesis={moduleClosureLabel(module, activity, "synthesis")}
+                    quiz={moduleClosureLabel(module, activity, "quiz")}
+                  />
+                </SeeMore>
               )}
             </>
           ) : loading ? (
             <>
               <SkeletonRows count={module.lesson_count} live={live} />
-              <PendingExtras />
+              <SeeMore>
+                <PendingExtras />
+              </SeeMore>
             </>
           ) : (
             <li className="nog">
@@ -700,7 +763,6 @@ export function CourseOverview({ courseId }: { courseId: string }) {
     }
   }
 
-  const headerStatus = courseHeaderStatus(course);
   const readIds = useMemo(
     () =>
       new Set(
@@ -725,16 +787,29 @@ export function CourseOverview({ courseId }: { courseId: string }) {
     ? `/courses/${courseId}/modules/${startTarget.module.id}/lessons/${startTarget.lesson.id}`
     : null;
   const actionHref =
-    progress && (progress.synthesis_auto_open_pending || progress.resume_lesson_id)
-      ? resumeHref(courseId, progress)
-      : startHref;
-  const actionLabel = progress
-    ? continueLabel(progress)
-    : startTarget
-      ? "Start reading"
-      : null;
+    progress && progress.lessons_read > 0 ? resumeHref(courseId, progress) : startHref;
+  const actionLabel =
+    progress && progress.lessons_read > 0
+      ? continueLabel(progress)
+      : startTarget
+        ? "Start reading"
+        : null;
   const note = course ? pieNote(course, building) : null;
   const courseFailed = course?.state === "failed";
+  const readingAction =
+    actionHref && actionLabel ? (
+      courseFailed ? (
+        <button className="btn" disabled type="button">
+          {actionLabel}
+          <span className="ar" aria-hidden="true" />
+        </button>
+      ) : (
+        <Link className="btn" href={actionHref}>
+          {actionLabel}
+          <span className="ar" aria-hidden="true" />
+        </Link>
+      )
+    ) : null;
   const presentedSynthesis = useRef(false);
 
   useEffect(() => {
@@ -755,13 +830,18 @@ export function CourseOverview({ courseId }: { courseId: string }) {
   }, [course, progress]);
 
   return (
-    <CourseOutlineScreen title={headerStatus}>
+    <CourseOutlineScreen>
+      <OutlineFolder courseId={courseId}>
       {!course ? (
         <>
           <header>
-            <span className="k">Your course</span>
-            <h1>Course</h1>
-            <p className="cifras">Loading outline</p>
+            <div className="titulo">
+              <h1>Course</h1>
+              <CourseSeal />
+            </div>
+            <div className="cabecera">
+              <p className="cifras">Loading outline</p>
+            </div>
           </header>
           <section className="cur-mod">
             <span className="n">01</span>
@@ -782,10 +862,15 @@ export function CourseOverview({ courseId }: { courseId: string }) {
       ) : (
         <>
           <header>
-            <span className="k">Your course</span>
-            <h1>{course.title}</h1>
+            <div className="titulo">
+              <h1>{course.title}</h1>
+              <CourseSeal />
+            </div>
             {course.subtitle ? <p className="sub">{course.subtitle}</p> : null}
-            <p className="cifras">{cifraLine(course, progress)}</p>
+            <div className="cabecera">
+              <p className="cifras">{cifraLine(course, progress)}</p>
+              {readingAction}
+            </div>
           </header>
 
           {courseFailed && course.failure ? (
@@ -829,35 +914,18 @@ export function CourseOverview({ courseId }: { courseId: string }) {
             </section>
           ) : null}
 
-          {(actionHref && actionLabel) || note ? (
+          {note ? (
             <div className="pie-c">
-              {actionHref && actionLabel ? (
-                courseFailed || !actionHref ? (
-                  <button className="btn" disabled type="button">
-                    {actionLabel}
-                    <span className="ar" aria-hidden="true" />
-                  </button>
-                ) : (
-                  <Link className="btn" href={actionHref}>
-                    {actionLabel}
-                    <span className="ar" aria-hidden="true" />
-                  </Link>
-                )
-              ) : null}
-              {note ? <span className="nota">{note}</span> : null}
+              <span className="nota">{note}</span>
             </div>
           ) : null}
 
           <div className="form-avisos">
             <ErrorNotice error={error} />
           </div>
-
-          <DiagnosticsPanel
-            courseId={course.id}
-            refreshKey={course.state + (course.current_activity ?? "")}
-          />
         </>
       )}
+      </OutlineFolder>
     </CourseOutlineScreen>
   );
 }
