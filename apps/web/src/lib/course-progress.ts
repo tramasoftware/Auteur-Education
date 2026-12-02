@@ -345,6 +345,8 @@ export type ReadingDeskModel = {
   title: string;
   kicker: string;
   folderNumber: string;
+  folderColor: string | null;
+  folderClaro: boolean;
   headline: string;
   resumeLine: string;
   lessonsRead: number;
@@ -394,6 +396,7 @@ export function buildReadingDesk(input: {
     }),
   );
 
+  const swatch = folderSwatch(input.library, course.id);
   const headline = resumeLesson?.title ?? resumeModule?.title ?? course.title;
   const minutes = resumeLesson ? readingMinutes(resumeLesson.word_count) : 0;
   const resumeLine = resumeLesson
@@ -407,6 +410,8 @@ export function buildReadingDesk(input: {
     title: course.title,
     kicker: course.subtitle.trim() || "Your course",
     folderNumber: folderNumber(input.library, course.id),
+    folderColor: swatch?.color ?? null,
+    folderClaro: swatch?.claro ?? false,
     headline,
     resumeLine,
     lessonsRead: progress.lessons_read,

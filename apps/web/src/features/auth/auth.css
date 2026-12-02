@@ -427,6 +427,15 @@
 }
 
 @media (max-width: 920px) {
+  .auth-screen .back {
+    gap: 10px;
+  }
+
+  .auth-screen .back .ar.izq {
+    margin: 0;
+    flex: none;
+  }
+
   .auth-screen h1 {
     font-size: calc(32px * var(--ft, 1));
   }

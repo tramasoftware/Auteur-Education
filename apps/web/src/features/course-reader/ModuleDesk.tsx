@@ -20,7 +20,7 @@ import { useFolderSwatch } from "./useFolderSwatch";
 import type { Course, CourseModule, CourseProgress, Lesson, LessonState, SourceView } from "@/types/generator";
 
 import { KnowledgeCheck } from "./KnowledgeCheck";
-import { LessonReadControl } from "./LessonReadControl";
+import { LessonContinueControl } from "./LessonReadControl";
 import {
   loadModuleReading,
   peekModuleReading,
@@ -34,6 +34,36 @@ import {
 import "./module-desk.css";
 
 const WORDS_PER_MINUTE = 180;
+const DESK_MOBILE_MQ = "(max-width: 920px)";
+const MOBILE_PAGE_SCREENS = 2;
+
+function isDeskMobile(): boolean {
+  return typeof window !== "undefined" && window.matchMedia(DESK_MOBILE_MQ).matches;
+}
+
+function useDeskMobile(): boolean {
+  const [mobile, setMobile] = useState(false);
+  useIsoLayoutEffect(() => {
+    const media = window.matchMedia(DESK_MOBILE_MQ);
+    const sync = () => setMobile(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  return mobile;
+}
+
+function mobileSheetBodyBudget(body: HTMLElement): number {
+  const sheet = body.closest(".sheet");
+  const pager = sheet?.querySelector(".ae-reading-nav");
+  const pagerHeight = pager instanceof HTMLElement ? pager.getBoundingClientRect().height : 77;
+  let padding = 0;
+  if (sheet instanceof HTMLElement) {
+    const styles = getComputedStyle(sheet);
+    padding = (parseFloat(styles.paddingTop) || 0) + (parseFloat(styles.paddingBottom) || 0);
+  }
+  return Math.max(window.innerHeight * MOBILE_PAGE_SCREENS - pagerHeight - padding, window.innerHeight);
+}
 
 export type ModulePane = "overview" | "lesson" | "synthesis" | "sources" | "quiz";
 
@@ -227,18 +257,33 @@ function SheetPager({
   );
 }
 
+function PageForward({ href, label }: { href: string; label: string }) {
+  return (
+    <Link className="ae-page-forward" href={href}>
+      <span className="ae-page-button-label">{label}</span>
+      <span className="ar" aria-hidden="true" />
+    </Link>
+  );
+}
+
 function PagedSheet({
   blocks,
   pageKey,
   memoryKey,
   marks,
   footer,
+  single = false,
+  forward,
 }: {
   blocks: PageBlock[];
   pageKey: string;
   memoryKey?: string;
   marks?: ReactNode;
   footer?: ReactNode;
+  /** One sheet, no page controls. Used by the module cover. */
+  single?: boolean;
+  /** Replaces Next on the last page. */
+  forward?: ReactNode;
 }) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
@@ -255,6 +300,9 @@ function PagedSheet({
   const pageKeyRef = useRef(pageKey);
 
   useIsoLayoutEffect(() => {
+    if (single) {
+      return;
+    }
     const body = bodyRef.current;
     const measure = measureRef.current;
     if (!body || !measure) {
@@ -269,14 +317,15 @@ function PagedSheet({
       frame = 0;
       const items = blocksRef.current;
       measure.style.width = `${body.clientWidth}px`;
-      const available = body.clientHeight;
+      const mobile = isDeskMobile();
+      const available = mobile ? mobileSheetBodyBudget(body) : body.clientHeight;
       if (available <= 0) {
         return;
       }
       const flowing = items.some((item) => item.text);
       let next: number[][] | null;
       if (flowing) {
-        next = packFlowRanges(items, probeRef.current, measure, available);
+        next = packFlowRanges(items, probeRef.current, measure, available, mobile);
       } else {
         const nodes = [...measure.querySelectorAll<HTMLElement>("[data-block]")];
         if (nodes.length !== items.length) {
@@ -311,6 +360,9 @@ function PagedSheet({
     pack(keyChanged);
     const resize = new ResizeObserver(schedule);
     resize.observe(body);
+    window.addEventListener("resize", schedule);
+    const media = window.matchMedia(DESK_MOBILE_MQ);
+    media.addEventListener("change", schedule);
     const fonts = document.fonts?.ready.then(schedule);
     const html = document.documentElement;
     const attributes = new MutationObserver(schedule);
@@ -318,10 +370,12 @@ function PagedSheet({
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
+      window.removeEventListener("resize", schedule);
+      media.removeEventListener("change", schedule);
       attributes.disconnect();
       void fonts;
     };
-  }, [memoryKey, pageKey, signature]);
+  }, [memoryKey, pageKey, signature, single]);
 
   useEffect(() => {
     if (memoryKey && pages) {
@@ -332,6 +386,22 @@ function PagedSheet({
   const total = pages?.length ?? 1;
   const safePage = Math.min(page, total - 1);
   const visible = pages ? pages[safePage] ?? [] : [];
+
+  if (single) {
+    return (
+      <div className="paged-sheet">
+        <div className="sheet-body">
+          <div className="sheet-page">
+            {blocks.map((block) => (
+              <div key={block.key} className="sheet-block" data-gap={block.gap}>
+                {block.node}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -364,6 +434,7 @@ function PagedSheet({
           total={total}
           onPrev={() => setPage((current) => Math.max(0, current - 1))}
           onNext={() => setPage((current) => Math.min(total - 1, current + 1))}
+          nextControl={safePage >= total - 1 ? forward : undefined}
         />
       </div>
     </>
@@ -480,16 +551,62 @@ function sliceHeight(blocks: PageBlock[], probe: HTMLElement, measure: HTMLEleme
   return probe.scrollHeight;
 }
 
+function paragraphUnits(blocks: PageBlock[]): number[][] {
+  const units: number[][] = [];
+  for (let index = 0; index < blocks.length; index += 1) {
+    const id = blocks[index]?.paragraphId;
+    const previous = units[units.length - 1];
+    if (id && previous && blocks[previous[0]]?.paragraphId === id) {
+      previous.push(index);
+      continue;
+    }
+    units.push([index]);
+  }
+  return units;
+}
+
 function packFlowRanges(
   blocks: PageBlock[],
   probe: HTMLElement | null,
   measure: HTMLElement,
   available: number,
+  keepParagraphs = false,
 ): number[][] | null {
   if (!probe) {
     return null;
   }
   const pages: number[][] = [];
+  if (keepParagraphs) {
+    const units = paragraphUnits(blocks);
+    let startUnit = 0;
+    while (startUnit < units.length) {
+      let endUnit = startUnit + 1;
+      while (endUnit < units.length) {
+        const first = units[startUnit]?.[0];
+        const nextFirst = units[endUnit]?.[0];
+        if (first === undefined || nextFirst === undefined) {
+          break;
+        }
+        if (blocks[nextFirst]?.breakBefore) {
+          break;
+        }
+        const slice = units.slice(startUnit, endUnit + 1).flatMap((unit) =>
+          unit.flatMap((index) => {
+            const block = blocks[index];
+            return block ? [block] : [];
+          }),
+        );
+        if (sliceHeight(slice, probe, measure) > available + 1) {
+          break;
+        }
+        endUnit += 1;
+      }
+      pages.push(units.slice(startUnit, endUnit).flat());
+      startUnit = endUnit;
+    }
+    probe.replaceChildren();
+    return pages.length > 0 ? pages : [blocks.map((_, index) => index)];
+  }
   let start = 0;
   while (start < blocks.length) {
     let end = start + 1;
@@ -584,22 +701,14 @@ function AudioRail({ title }: { title: string }) {
             onClick={() => setOpen((value) => !value)}
           >
             <span className="ae-audio-art" aria-hidden="true">
-              <svg className="ae-audio-folder" viewBox="0 0 64 56" fill="none">
-                <path
-                  d="M3 18c3.3 0 5-2.3 5-5.6V11c0-1.66 1.34-3 3-3h14c1.66 0 3 1.34 3 3v1.4c0 3.3 2.3 5.6 5.6 5.6H57c2.21 0 4 1.79 4 4v23c0 2.21-1.79 4-4 4H7c-2.21 0-4-1.79-4-4V22c0-2.21 1.79-4 4-4Z"
-                  fill="#24314f"
-                />
-                <path
-                  d="M7 21h50c2.21 0 4 1.79 4 4v21c0 2.21-1.79 4-4 4H7c-2.21 0-4-1.79-4-4V25c0-2.21 1.79-4 4-4Z"
-                  fill="#192341"
-                />
+              <svg className="ae-audio-playmark" viewBox="0 0 16 20" fill="none" aria-hidden="true">
+                <path d="M1.75 1.25 14.25 10 1.75 18.75Z" fill="currentColor" />
               </svg>
             </span>
             <span className="ae-audio-copy">
               <span className="ae-audio-eyebrow">Listen</span>
               <span className="ae-audio-title">{title}</span>
             </span>
-            <span className="ae-audio-signal" aria-hidden="true" />
           </button>
           <div className="ae-audio-panel">
             <div className="ae-audio-panel-clip">
@@ -614,11 +723,6 @@ function AudioRail({ title }: { title: string }) {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
-                    </svg>
-                  </button>
-                  <button className="ae-audio-toggle" type="button" disabled aria-label="Listen">
-                    <svg viewBox="0 0 20 20" aria-hidden="true">
-                      <path d="M6 3.5 16 10 6 16.5Z" fill="currentColor" />
                     </svg>
                   </button>
                   <button className="ae-audio-step" type="button" disabled aria-label="Next passage">
@@ -649,10 +753,11 @@ function CompanionRail({
   links: DeskTab[];
   activeId: string | undefined;
 }) {
+  const mobile = useDeskMobile();
   if (links.length === 0) {
     return null;
   }
-  return (
+  const nav = (
     <nav className="side-comps" aria-label="Module sections">
       <ol>
         {links.map((item) => (
@@ -680,18 +785,20 @@ function CompanionRail({
       </ol>
     </nav>
   );
-}
-
-function CoverMarks({ module }: { module: CourseModule }) {
+  if (!mobile) {
+    return nav;
+  }
   return (
-    <>
-      <span className="esq a">M{pad(module.index)}</span>
-      <span className="esq b">
-        {pad(module.lessons.length)} / {pad(module.lessons.length)}
-      </span>
-      <span className="esq c">AE</span>
-      <span className="esq d">REV. 00</span>
-    </>
+    <details className="side-comps-fold">
+      <summary className="side-comps-summary">
+        <span className="n">—</span>
+        <span className="t">In this module</span>
+        <svg className="side-comps-arrow" viewBox="0 0 16 20" fill="none" aria-hidden="true">
+          <path d="M1.75 1.25 14.25 10 1.75 18.75Z" fill="currentColor" />
+        </svg>
+      </summary>
+      {nav}
+    </details>
   );
 }
 
@@ -845,7 +952,6 @@ function coverBlocks(
       </span>
     ),
   });
-
   const blocks: PageBlock[] = [
     {
       key: "identity",
@@ -859,9 +965,7 @@ function coverBlocks(
             </span>
           </div>
           <div className="mod-num">
-            <span className="mn-l">Module</span>
             <span className="mn-n">{pad(module.index)}</span>
-            <span className="mn-d">of {pad(moduleCount)}</span>
           </div>
           <h2>{module.title}</h2>
           {module.function ? <p className="tesis">{module.function}</p> : null}
@@ -869,21 +973,6 @@ function coverBlocks(
       ),
     },
   ];
-  if (module.guiding_questions.length > 0) {
-    blocks.push({
-      key: "questions",
-      node: (
-        <>
-          <h3>Guiding questions</h3>
-          <ul className="preguntas">
-            {module.guiding_questions.map((question) => (
-              <li key={question}>{question}</li>
-            ))}
-          </ul>
-        </>
-      ),
-    });
-  }
   if (module.outcome) {
     blocks.push({
       key: "outcome",
@@ -911,6 +1000,46 @@ function coverBlocks(
     node: <CoverSeal module={module} summary={summary} credit={credit} />,
   });
   return blocks;
+}
+
+/** Two questions per page; the final question always sits alone on the last page. */
+function quizQuestionPageGroups(count: number): number[][] {
+  if (count <= 0) {
+    return [];
+  }
+  if (count === 1) {
+    return [[0]];
+  }
+  const groups: number[][] = [];
+  for (let i = 0; i < count - 1; ) {
+    if (i + 1 < count - 1) {
+      groups.push([i, i + 1]);
+      i += 2;
+    } else {
+      groups.push([i]);
+      i += 1;
+    }
+  }
+  groups.push([count - 1]);
+  return groups;
+}
+
+function packQuizQuestionGroups(tops: number[], bottoms: number[], available: number): number[][] {
+  const count = tops.length;
+  if (count === 0 || available <= 0) {
+    return count ? [Array.from({ length: count }, (_, index) => index)] : [];
+  }
+  const pages: number[][] = [];
+  let start = 0;
+  for (let index = 1; index < count; index += 1) {
+    if (bottoms[index] - tops[start] <= available + 1) {
+      continue;
+    }
+    pages.push(Array.from({ length: index - start }, (_, offset) => start + offset));
+    start = index;
+  }
+  pages.push(Array.from({ length: count - start }, (_, offset) => start + offset));
+  return pages;
 }
 
 function lessonBlocks(lesson: Lesson): PageBlock[] {
@@ -1069,7 +1198,13 @@ function QuizSheet({
 }) {
   const check = module.knowledge_check;
   const questionCount = check?.questions.length ?? 0;
-  const total = Math.max(questionCount, 1);
+  const mobile = useDeskMobile();
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const desktopPages = quizQuestionPageGroups(questionCount);
+  const [mobilePages, setMobilePages] = useState<number[][] | null>(null);
+  const questionPages = mobile && mobilePages ? mobilePages : desktopPages;
+  const total = Math.max(questionPages.length, 1);
   const [page, setPage] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [allAnswered, setAllAnswered] = useState(false);
@@ -1081,23 +1216,72 @@ function QuizSheet({
       : `/courses/${courseId}`;
   const continueLabel = next ? `Continue to module ${pad(next.index)}` : "Back to the course";
   const safePage = Math.min(page, total - 1);
-  const onLastQuestion = questionCount > 0 && safePage >= questionCount - 1;
+  const visibleQuestions = questionPages[safePage] ?? [];
+  const onLastQuestion = questionCount > 0 && safePage >= total - 1;
 
   useEffect(() => {
     setPage(0);
     setRevealed(false);
     setAllAnswered(false);
+    setMobilePages(null);
   }, [module.id]);
+
+  useIsoLayoutEffect(() => {
+    if (!mobile || !check || questionCount === 0) {
+      return;
+    }
+    const body = bodyRef.current;
+    const measure = measureRef.current;
+    if (!body || !measure) {
+      return;
+    }
+    const pack = () => {
+      measure.style.width = `${body.clientWidth}px`;
+      const items = [...measure.querySelectorAll<HTMLElement>("li")];
+      if (items.length !== questionCount) {
+        return;
+      }
+      const tops = items.map((node) => node.offsetTop);
+      const bottoms = items.map((node) => node.offsetTop + node.offsetHeight);
+      const nextPages = packQuizQuestionGroups(tops, bottoms, mobileSheetBodyBudget(body));
+      setMobilePages((current) => {
+        if (
+          current &&
+          current.length === nextPages.length &&
+          current.every((group, groupIndex) =>
+            group.every((value, valueIndex) => value === nextPages[groupIndex]?.[valueIndex]),
+          )
+        ) {
+          return current;
+        }
+        return nextPages;
+      });
+      setPage((current) => Math.min(current, Math.max(nextPages.length - 1, 0)));
+    };
+    pack();
+    const resize = new ResizeObserver(pack);
+    resize.observe(measure);
+    window.addEventListener("resize", pack);
+    return () => {
+      resize.disconnect();
+      window.removeEventListener("resize", pack);
+    };
+  }, [check, mobile, module.id, questionCount]);
 
   return (
     <div className="paged-sheet">
-      <div className="sheet-body">
+      <div className="sheet-body" ref={bodyRef}>
+        {mobile && check ? (
+          <form className="sheet-measure" ref={measureRef} aria-hidden="true" inert>
+            <KnowledgeCheck check={check} sheet showActions={false} />
+          </form>
+        ) : null}
         <div className="sheet-page">
           {check ? (
             <KnowledgeCheck
               check={check}
               sheet
-              questionIndex={safePage}
+              questionIndices={visibleQuestions}
               showActions={revealed && onLastQuestion}
               revealed={revealed}
               onRevealedChange={setRevealed}
@@ -1374,6 +1558,21 @@ export function ModuleDesk({ courseId, moduleId, pane, lessonId }: ModuleDeskPro
       .map((item) => item.lesson_id),
   );
   const pageKey = `${moduleId}:${activeId ?? pane}`;
+  const lessonIndex =
+    visibleLesson && module
+      ? module.lessons.findIndex((item) => item.id === visibleLesson.id)
+      : -1;
+  const nextLesson = lessonIndex >= 0 ? module?.lessons[lessonIndex + 1] : undefined;
+  const continueHref =
+    pane === "lesson" && visibleLesson
+      ? nextLesson
+        ? `${base}/lessons/${nextLesson.id}`
+        : `${base}/synthesis`
+      : pane === "synthesis"
+        ? `${base}/sources`
+        : pane === "sources"
+          ? `${base}/knowledge-check`
+          : null;
   const blocks: PageBlock[] = !module
     ? [{ key: "loading", node: <p className="sheet-loading">Loading…</p> }]
     : pane === "overview"
@@ -1439,15 +1638,18 @@ export function ModuleDesk({ courseId, moduleId, pane, lessonId }: ModuleDeskPro
                     pageKey={pageKey}
                     memoryKey={sheetMemoryKey(courseId, moduleId, pageKey)}
                     blocks={blocks}
-                    marks={pane === "overview" && module ? <CoverMarks module={module} /> : null}
-                    footer={
-                      pane === "lesson" && visibleLesson ? (
-                        <LessonReadControl
+                    single={pane === "overview"}
+                    forward={
+                      pane === "lesson" && visibleLesson && continueHref ? (
+                        <LessonContinueControl
                           courseId={courseId}
                           lessonId={visibleLesson.id}
                           progress={pack?.progress ?? null}
+                          href={continueHref}
                           onChanged={applyProgress}
                         />
+                      ) : continueHref ? (
+                        <PageForward href={continueHref} label="Continue" />
                       ) : null
                     }
                   />

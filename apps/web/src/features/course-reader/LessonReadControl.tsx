@@ -1,53 +1,67 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 import { ApiError, courses } from "@/lib/api";
 import type { CourseProgress } from "@/types/generator";
 
 import { trackReadingWrite } from "./module-reading-cache";
 
-/** Explicit read mark for one published lesson (BR-PRG-001). Opening the lesson does not set this. */
-export function LessonReadControl({
+/**
+ * Last-page continue for a lesson (BR-PRG-001). Marks the lesson read, then
+ * leaves the page. Opening the lesson does not set the mark. Continuing an
+ * already-read lesson does not clear it.
+ */
+export function LessonContinueControl({
   courseId,
   lessonId,
   progress,
+  href,
   onChanged,
 }: {
   courseId: string;
   lessonId: string;
   progress: CourseProgress | null;
+  href: string;
   onChanged?: (progress: CourseProgress) => void;
 }) {
+  const router = useRouter();
+  const resetKey = `${lessonId}:${href}`;
+  const [trackedKey, setTrackedKey] = useState(resetKey);
   const [optimisticRead, setOptimisticRead] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-
-  useEffect(() => {
+  if (trackedKey !== resetKey) {
+    setTrackedKey(resetKey);
     setOptimisticRead(null);
     setMessage(null);
-  }, [lessonId]);
+  }
 
   const row = progress?.lessons.find((lesson) => lesson.lesson_id === lessonId) ?? null;
   const read = optimisticRead ?? row?.read ?? false;
 
-  async function toggle() {
+  async function markAndContinue() {
     if (!progress || busy) {
       return;
     }
-    const nextRead = !read;
+    if (read) {
+      router.push(href);
+      return;
+    }
     setBusy(true);
     setMessage(null);
-    setOptimisticRead(nextRead);
+    setOptimisticRead(true);
     try {
       const next = await trackReadingWrite(
         courses.setLessonRead(courseId, lessonId, {
-          read: nextRead,
+          read: true,
           updated_at: row?.updated_at ?? null,
         }),
       );
       setOptimisticRead(null);
       onChanged?.(next);
+      router.push(href);
     } catch (error) {
       setOptimisticRead(null);
       if (error instanceof ApiError && error.code === "stale_version") {
@@ -68,28 +82,21 @@ export function LessonReadControl({
   }
 
   return (
-    <div className="ae-lesson-read">
+    <span className="ae-page-forward-wrap">
+      {message ? (
+        <p className="ae-read-error" role="alert">
+          {message}
+        </p>
+      ) : null}
       <button
-        className={read ? "btn is-read" : "btn"}
+        className="ae-page-forward"
         type="button"
-        disabled={!progress}
-        aria-pressed={read}
-        onClick={toggle}
+        disabled={!progress || busy}
+        onClick={markAndContinue}
       >
-        {read ? (
-          <svg className="tick" viewBox="0 0 12 12" aria-hidden="true">
-            <path
-              d="M2.2 6.3 4.7 8.8 9.8 3.2"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="square"
-            />
-          </svg>
-        ) : null}
-        {read ? "Marked as read" : "Mark as read"}
+        <span className="ae-page-button-label">Mark as read & Continue</span>
+        <span className="ar" aria-hidden="true" />
       </button>
-      {message ? <p>{message}</p> : null}
-    </div>
+    </span>
   );
 }

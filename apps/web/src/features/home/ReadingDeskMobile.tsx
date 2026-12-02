@@ -30,7 +30,15 @@ export function ReadingDeskMobile({ model }: { model: ReadingDeskModel }) {
   return (
     <div className="ae-reading-desk-mobile">
       <div className="escena-w ae-reading-desk-mobile__scene">
-        <article className="mini-c ae-reading-folder" aria-label="Your current course">
+        <article
+          className={`mini-c ae-reading-folder${model.folderClaro ? " claro" : ""}`}
+          style={
+            model.folderColor
+              ? { ["--folder" as string]: model.folderColor }
+              : undefined
+          }
+          aria-label="Your current course"
+        >
           <span className="sol folder-tab">
             <span className="folder-tab-label">Your course</span>
           </span>

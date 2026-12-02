@@ -85,7 +85,11 @@ export function MemberFrame({
   const photo = portraitSrc !== undefined ? portraitSrc : fetchedSrc;
 
   return (
-    <div className="landing member ae-has-mobile-nav">
+    <div
+      className={`landing member ae-has-mobile-nav${
+        current === "profile" ? " ae-member-profile" : ""
+      }`}
+    >
       <RegisteredSessionWatch />
       <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
       <link

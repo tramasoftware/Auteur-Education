@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState, type KeyboardEvent } from "react";
 
 import { courses } from "@/lib/api";
 import {
   byCreation,
   FOLDER_COLORS,
   folderStatusLabel,
+  folderSwatch,
   inProgressCount,
   inProgressCourses,
   pad,
@@ -72,6 +73,7 @@ function folderFrom(item: LibraryCourse, index: number): FolderCourse {
 }
 
 const READING_PAGE_SIZE = 3;
+const MOBILE_MEMBER_MAX_PX = 920;
 
 /* Temporarily hidden: "Chosen for your reading".
 const chosen = [
@@ -120,12 +122,31 @@ export function MyCoursesScreen() {
   });
   const [failed, setFailed] = useState(false);
   const [readingPage, setReadingPage] = useState(0);
+  const [compact, setCompact] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const showLibrary = useCallback((body: CourseList) => {
     setLibrary(body.courses);
     setProgress(new Map(body.courses.map((item) => [item.id, item.progress])));
     setCreated(byCreation(body.courses).map((item, index) => folderFrom(item, index)));
   }, []);
+
+  useLayoutEffect(() => {
+    const media = window.matchMedia(`(max-width: ${MOBILE_MEMBER_MAX_PX}px)`);
+    const apply = () => {
+      setCompact(media.matches);
+      if (!media.matches) {
+        setOpenId(null);
+      }
+    };
+    apply();
+    media.addEventListener("change", apply);
+    return () => media.removeEventListener("change", apply);
+  }, []);
+
+  function toggleFolder(id: string) {
+    setOpenId((current) => (current === id ? null : id));
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -185,6 +206,7 @@ export function MyCoursesScreen() {
         )
       }
     >
+      <main className="ae-courses-main">
       <section className="hola">
         <h1>My courses</h1>
         <p className="estado">
@@ -207,8 +229,21 @@ export function MyCoursesScreen() {
                 return null;
               }
               const card = readingCardCopy(item, itemProgress);
+              const swatch = folderSwatch(library, item.id);
               return (
-                <Link className="cf encurso" href={resumeHref(item.id, itemProgress)} key={item.id}>
+                <Link
+                  className={`cf encurso${swatch?.claro ? " claro" : ""}`}
+                  href={resumeHref(item.id, itemProgress)}
+                  key={item.id}
+                  style={
+                    swatch
+                      ? {
+                          ["--tc" as string]: swatch.color,
+                          ["--ts" as string]: swatch.color,
+                        }
+                      : undefined
+                  }
+                >
                   <span className="solapa folder-tab">
                     <span className="folder-tab-label">Reading</span>
                   </span>
@@ -246,11 +281,24 @@ export function MyCoursesScreen() {
             return (
             <article
               key={item.id}
-              className={`carp${item.claro ? " claro" : ""}`}
+              className={`carp${item.claro ? " claro" : ""}${compact && openId === item.id ? " on" : ""}`}
               style={{
                 ["--c" as string]: item.color,
                 ["--tabc" as string]: item.color,
               }}
+              {...(compact
+                ? {
+                    tabIndex: 0,
+                    "aria-expanded": openId === item.id,
+                    onClick: () => toggleFolder(item.id),
+                    onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        toggleFolder(item.id);
+                      }
+                    },
+                  }
+                : {})}
             >
               <span className="pest folder-tab">
                 <span className="folder-tab-label">
@@ -260,10 +308,12 @@ export function MyCoursesScreen() {
               </span>
               <div className="cu">
                 {status ? (
-                  <span className="estado">
-                    <i aria-hidden="true" />
-                    {folderStatusLabel(status)}
-                  </span>
+                  <div className="estado-row">
+                    <span className="estado">
+                      <i aria-hidden="true" />
+                      {folderStatusLabel(status)}
+                    </span>
+                  </div>
                 ) : null}
                 <div className="ficha-c">
                   <span className="k">{item.created}</span>
@@ -280,7 +330,11 @@ export function MyCoursesScreen() {
                         lessons
                       </span>
                     </div>
-                    <Link className="abrir" href={item.href}>
+                    <Link
+                      className="abrir"
+                      href={item.href}
+                      onClick={(event) => event.stopPropagation()}
+                    >
                       Open the course <span className="ar" />
                     </Link>
                   </div>
@@ -321,6 +375,7 @@ export function MyCoursesScreen() {
         </div>
       </section>
       */}
+      </main>
     </MemberFrame>
   );
 }

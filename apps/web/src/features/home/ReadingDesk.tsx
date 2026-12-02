@@ -272,9 +272,15 @@ export function ReadingDesk({
     <>
       {homePager}
       <div className="escena-w">
-        <div className={`escena${opened ? " abierta" : ""}`}>
+        <div
+          className={`escena${opened ? " abierta" : ""}${model.folderColor ? " tonal" : ""}${model.folderClaro ? " claro" : ""}`}
+          style={
+            model.folderColor
+              ? { ["--folder" as string]: model.folderColor }
+              : undefined
+          }
+        >
           <div className="intro">
-            <span className="ae-home-kicker">01 / Pick up where you left off</span>
             <h2 className="dl-t">{model.headline}</h2>
             <p className="pista">{model.resumeLine}</p>
             <div className="ae-home-progress-caption">
@@ -399,7 +405,7 @@ export function ReadingDesk({
             <div className="cara frente">
               <div className="ae-home-cover-meta">
                 <span>{model.kicker}</span>
-                <span>Folder {model.folderNumber}</span>
+                <span>Course {model.folderNumber}</span>
               </div>
               <h2>{model.title}</h2>
               <div className="ae-home-cover-foot">
@@ -417,14 +423,6 @@ export function ReadingDesk({
               <div className="ae-home-back-copy">
                 <span className="ae-home-back-caption">On your reading desk</span>
                 <p className="curso-d">{model.title}</p>
-              </div>
-              <div className="postit-a">
-                <b>
-                  {model.lessonTotal > 0
-                    ? `${model.lessonsRead} of ${model.lessonTotal}`
-                    : "No lessons yet"}
-                </b>
-                <span>{model.lessonTotal > 0 ? "lessons read" : "in this course"}</span>
               </div>
             </div>
           </div>

@@ -645,15 +645,21 @@
     grid-template-columns: 1fr;
     row-gap: 6px;
     padding: 24px 0;
+    border-bottom: 0;
   }
 
   .landing.course-outline-screen .cur-mod h2 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 10px;
     font-size: calc(22px * var(--ft, 1));
   }
 
   .landing.course-outline-screen .cur-mod .est-m {
-    display: inline-block;
-    margin: 6px 0 0;
+    display: inline-flex;
+    margin: 0;
     vertical-align: 0;
   }
 

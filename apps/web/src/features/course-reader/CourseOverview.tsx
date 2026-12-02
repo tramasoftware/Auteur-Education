@@ -523,7 +523,7 @@ function ModuleSection({
       <span className="n">{pad(module.index)}</span>
       <div>
         <h2>
-          {module.title}
+          <span className="mod-t">{module.title}</span>
           <span className={`est-m ${moduleStatusClass(module.state, learningStatus)}`}>
             {moduleStatusLabel(module.state, learningStatus)}
             {module.state === "published" && learningStatus === "completed" ? (
@@ -847,7 +847,7 @@ export function CourseOverview({ courseId }: { courseId: string }) {
             <span className="n">01</span>
             <div>
               <h2>
-                Preparing
+                <span className="mod-t">Preparing</span>
                 <span className="est-m is-preparing">Preparing…</span>
               </h2>
               <ol className="ren">
