@@ -11,6 +11,7 @@ import { accountSession } from "@/lib/auth/claims";
 import { createClient } from "@/lib/supabase/browser";
 import "@/features/landing/landing.css";
 import "@/features/onboarding/onboarding.css";
+import "./generation-viewport.css";
 import "./mobile-chrome.css";
 
 type CourseSetupFrameProps = {

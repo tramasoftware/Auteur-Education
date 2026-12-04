@@ -101,6 +101,26 @@
   display: none;
 }
 
+@media (min-width: 921px) {
+  .stage-preparing-overlay {
+    overflow: hidden;
+  }
+
+  .landing.stage-preparing-screen .stage-preparing-main {
+    display: flex;
+    flex-direction: column;
+    width: var(--gen-column-wide, min(1180px, calc(100% - 64px)));
+    overflow: hidden;
+  }
+
+  .landing.stage-preparing-screen .gen {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    padding: 24px 0;
+  }
+}
+
 @media (max-width: 920px) {
   .landing.stage-preparing-screen .stage-preparing-main {
     width: calc(100% - 40px);

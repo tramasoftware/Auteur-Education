@@ -1908,20 +1908,94 @@
   }
 }
 
-/* Initial question form fits one desktop screen until a field grows. */
+/* Desktop generation column: the screen fills the viewport, the body scrolls
+   when a field or folder grows, and the primary action stays in view. */
 @media (min-width: 921px) {
-  .landing.onboarding-screen:has(article.lect:not([hidden])) .question-main {
-    width: min(1120px, calc(100% - 80px));
-    margin: 28px auto 20px;
+  .landing.onboarding-screen .topfix {
+    flex: none;
+  }
+
+  .landing.onboarding-screen .question-main,
+  .landing.onboarding-screen .question-main:has(.recovery) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: var(--gen-column, min(1120px, calc(100% - 80px)));
+    min-height: 0;
+    margin: 8px auto 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .landing.onboarding-screen .question-main:has(.recovery) {
+    width: var(--gen-column-wide, min(1180px, calc(100% - 64px)));
+  }
+
+  .landing.onboarding-screen .question-main:has(.stage-failure) {
+    overflow-y: auto;
+  }
+
+  .landing.onboarding-screen .question-main > article.lect,
+  .landing.onboarding-screen .question-main > .flex,
+  .landing.onboarding-screen article.lect > form,
+  .landing.onboarding-screen .refine,
+  .landing.onboarding-screen .recovery {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .landing.onboarding-screen .question-main > .flex:not(:has(.refine, .recovery)) {
+    overflow-y: auto;
+  }
+
+  .landing.onboarding-screen .screen-body {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .landing.onboarding-screen .pie-l,
+  .landing.onboarding-screen .refine > .acciones,
+  .landing.onboarding-screen .recovery > .cierre-o {
+    flex: none;
+  }
+
+  .landing.onboarding-screen .refine > .acciones {
+    justify-content: flex-end;
+  }
+
+  .landing.onboarding-screen .recovery .acciones .nota {
+    order: -1;
+    margin-right: auto;
+  }
+
+  .landing.onboarding-screen .question-main .stage-failure {
+    flex: none;
+    margin: 8px auto 12px;
   }
 
   .landing.onboarding-screen:has(article.lect:not([hidden])) .preg {
-    margin-bottom: 36px;
+    margin-bottom: 18px;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg h1 {
+    font-size: clamp(calc(28px * var(--ft, 1)), calc(2.8vw * var(--ft, 1)), calc(40px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg h2 {
+    font-size: clamp(calc(18px * var(--ft, 1)), calc(1.8vw * var(--ft, 1)), calc(22px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .bajada {
+    margin-top: 6px;
   }
 
   .landing.onboarding-screen:has(article.lect:not([hidden])) .plano,
   .landing.onboarding-screen:has(article.lect:not([hidden])) .preg:not(.disp) .plano {
-    margin-top: 12px;
+    margin-top: 8px;
   }
 
   .landing.onboarding-screen:has(article.lect:not([hidden])) .plano textarea {
@@ -1931,11 +2005,23 @@
 
   .landing.onboarding-screen:has(article.lect:not([hidden])) .niveles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
   }
 
-  .landing.onboarding-screen:has(.refine) .question-main {
-    width: min(1120px, calc(100% - 80px));
-    margin: 20px auto 16px;
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .niv {
+    padding: 12px 12px 10px;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .extra summary {
+    min-height: 48px;
+  }
+
+  .landing.onboarding-screen .plano textarea,
+  .landing.onboarding-screen .refine .campo textarea,
+  .landing.onboarding-screen .recovery .plano textarea {
+    max-height: calc(1.35em * 3 + 16px);
+    overflow-y: auto;
   }
 
   .landing.onboarding-screen .refine .bajada {
@@ -1961,6 +2047,54 @@
   }
 
   .landing.onboarding-screen .refine .campo {
+    margin-top: 16px;
+  }
+}
+
+/* Column-relative type only once the desktop column can grow past 1120px.
+   container-type stays on the scroll region: the screen root contains fixed dialogs. */
+@media (min-width: 1920px) {
+  .landing.onboarding-screen .screen-body {
+    width: 100%;
+    container-type: inline-size;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg h1 {
+    font-size: clamp(calc(40px * var(--ft, 1)), calc(3.571cqi * var(--ft, 1)), calc(52px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg h2 {
+    font-size: clamp(calc(22px * var(--ft, 1)), calc(1.964cqi * var(--ft, 1)), calc(26px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .bajada {
+    font-size: clamp(calc(15px * var(--ft, 1)), calc(1.339cqi * var(--ft, 1)), calc(17px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen .refine h1.t {
+    font-size: clamp(calc(44px * var(--ft, 1)), calc(3.929cqi * var(--ft, 1)), calc(52px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen .refine .bajada {
+    font-size: clamp(calc(15.5px * var(--ft, 1)), calc(1.384cqi * var(--ft, 1)), calc(17px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen .recovery .caminos-h h2 {
+    font-size: clamp(calc(38px * var(--ft, 1)), calc(3.22cqi * var(--ft, 1)), calc(46px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen .recovery .pick b {
+    font-size: clamp(calc(28px * var(--ft, 1)), calc(2.373cqi * var(--ft, 1)), calc(34px * var(--ft, 1)));
+  }
+}
+
+@media (min-width: 1920px) and (min-height: 1200px) {
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg {
+    margin-bottom: 24px;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .niveles {
+    gap: 12px;
     margin-top: 16px;
   }
 }

@@ -550,11 +550,113 @@
   }
 }
 
-/* Desktop content width matches the initial form. Spacing stays with the base rules. */
+/* Desktop content width matches the initial form. The column keeps the action in view. */
 @media (min-width: 921px) {
   .proposals-screen .paths-main {
-    width: min(1120px, calc(100% - 80px));
+    display: flex;
+    flex-direction: column;
+    width: var(--gen-column, min(1120px, calc(100% - 80px)));
     margin-inline: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .proposals-screen .paths-main:has(.stage-failure) {
+    overflow-y: auto;
+  }
+
+  .proposals-screen .caminos-h {
+    flex: none;
+    padding-top: 8px;
+  }
+
+  .proposals-screen .caminos-h h2 {
+    margin-bottom: 12px;
+    font-size: clamp(calc(26px * var(--ft, 1)), calc(2.4vw * var(--ft, 1)), calc(34px * var(--ft, 1)));
+  }
+
+  .proposals-screen .caminos-h p,
+  .proposals-screen .reco {
+    margin-bottom: 12px;
+  }
+
+  .proposals-screen .ae-routes {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .proposals-screen .ae-routes.abierta {
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .proposals-screen .caminos {
+    flex: 0 1 auto;
+    gap: 16px;
+    min-height: 0;
+    align-content: start;
+    padding-bottom: 16px;
+    overflow: visible;
+  }
+
+  .proposals-screen .abierto {
+    padding: 16px 20px 12px;
+  }
+
+  .proposals-screen .pie {
+    padding-top: 10px;
+  }
+
+  .proposals-screen .cierre-o {
+    flex: none;
+  }
+
+  .proposals-screen .ae-routes.abierta .ae-route-panels {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0;
+    padding: 0 0 8px;
+    overflow: hidden;
+  }
+
+  .proposals-screen .ae-route-folder.on {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .proposals-screen .ae-route-spread {
+    flex: 1 1 auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    padding: 20px 24px 16px;
+    overflow: hidden;
+  }
+
+  .proposals-screen .ae-route-summary,
+  .proposals-screen .ae-route-paper-stack {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .proposals-screen .ae-route-summary h3 {
+    margin-bottom: 12px;
+    font-size: clamp(calc(26px * var(--ft, 1)), calc(2.6vw * var(--ft, 1)), calc(34px * var(--ft, 1)));
+  }
+
+  .proposals-screen .ae-route-summary > p {
+    margin-bottom: 16px;
+  }
+
+  .proposals-screen .ae-route-paper {
+    padding: 28px 24px 28px 40px;
   }
 
   .proposals-screen .caminos-h,
@@ -567,21 +669,36 @@
     padding-left: 0;
   }
 
+  .proposals-screen .caminos-h,
+  .proposals-screen .cierre-o,
+  .proposals-screen .paths-main > .form-avisos {
+    align-self: stretch;
+    width: 100%;
+    margin-inline: 0;
+  }
+
+  .proposals-screen .cierre-o .acciones {
+    width: 100%;
+    margin-top: 8px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(37, 42, 64, 0.16);
+    justify-content: flex-end;
+  }
+
+  .proposals-screen .cierre-o .nota {
+    order: -1;
+    margin-right: auto;
+  }
+
   .proposals-screen .cierre-o {
     padding-bottom: 12px;
   }
 
-  .proposals-screen .cierre-o .acciones {
-    margin-top: 8px;
-    padding-top: 28px;
-    border-top: 1px solid rgba(37, 42, 64, 0.16);
-  }
-
   .proposals-screen .abierto b {
-    margin-top: 10px;
-    margin-bottom: 22px;
-    font-size: calc(26px * var(--ft, 1));
-    line-height: 1.2;
+    margin-top: 0;
+    margin-bottom: 8px;
+    font-size: calc(20px * var(--ft, 1));
+    line-height: 1.15;
   }
 }
 
@@ -624,5 +741,44 @@
   .proposals-screen .ae-routes.ae-cover-opening .ae-route-actions,
   .proposals-screen .ae-routes.ae-returning .lomo {
     animation: none !important;
+  }
+}
+
+/* Query containers are the full column, not a grid cell, and not the screen
+   root: fixed dialogs and the flying folder are measured against the viewport. */
+@media (min-width: 1920px) {
+  .proposals-screen .caminos-h,
+  .proposals-screen .caminos,
+  .proposals-screen .ae-route-spread {
+    width: 100%;
+    container-type: inline-size;
+  }
+
+  .proposals-screen .caminos-h h2,
+  .proposals-screen .ae-route-summary h3 {
+    font-size: clamp(calc(34px * var(--ft, 1)), calc(3.036cqi * var(--ft, 1)), calc(42px * var(--ft, 1)));
+  }
+
+  .proposals-screen .abierto b {
+    font-size: clamp(calc(20px * var(--ft, 1)), calc(1.786cqi * var(--ft, 1)), calc(24px * var(--ft, 1)));
+  }
+
+  .proposals-screen .caminos-h p,
+  .proposals-screen .reco {
+    font-size: clamp(calc(13.5px * var(--ft, 1)), calc(1.205cqi * var(--ft, 1)), calc(15.5px * var(--ft, 1)));
+  }
+
+  .proposals-screen .ae-route-summary > p {
+    font-size: clamp(calc(15px * var(--ft, 1)), calc(1.339cqi * var(--ft, 1)), calc(17px * var(--ft, 1)));
+  }
+}
+
+@media (min-width: 1920px) and (min-height: 1200px) {
+  .proposals-screen .caminos {
+    gap: 24px;
+  }
+
+  .proposals-screen .abierto {
+    padding: 20px 24px 16px;
   }
 }

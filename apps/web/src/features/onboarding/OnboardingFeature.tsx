@@ -517,6 +517,32 @@ function OnboardingSession() {
   );
 }
 
+const DESKTOP_GENERATION = "(min-width: 921px)";
+
+/** Grow with the text on small screens. On desktop, cap the field and scroll inside it. */
+function fitGrowingTextarea(field: HTMLTextAreaElement) {
+  field.style.height = "auto";
+  const desktop = window.matchMedia(DESKTOP_GENERATION).matches;
+  if (!desktop) {
+    field.style.height = `${field.scrollHeight}px`;
+    field.style.overflowY = "hidden";
+    return;
+  }
+  const line = parseFloat(getComputedStyle(field).lineHeight);
+  const max = Math.ceil((Number.isFinite(line) ? line : 22) * 3 + 16);
+  const next = Math.min(field.scrollHeight, max);
+  field.style.height = `${next}px`;
+  field.style.overflowY = field.scrollHeight > max ? "auto" : "hidden";
+}
+
+function fitOnboardingTextareas() {
+  document
+    .querySelectorAll<HTMLTextAreaElement>(
+      ".onboarding-screen .plano textarea, .onboarding-screen .refine .campo textarea",
+    )
+    .forEach(fitGrowingTextarea);
+}
+
 type IntentFormProps = {
   busy: boolean;
   error: unknown;
@@ -546,10 +572,10 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
       details.open = true;
       revealedPrior.current = true;
     }
-    document.querySelectorAll<HTMLTextAreaElement>(".onboarding-screen .plano textarea").forEach((field) => {
-      field.style.height = "auto";
-      field.style.height = `${field.scrollHeight}px`;
-    });
+    fitOnboardingTextareas();
+    const media = window.matchMedia(DESKTOP_GENERATION);
+    media.addEventListener("change", fitOnboardingTextareas);
+    return () => media.removeEventListener("change", fitOnboardingTextareas);
   }, [intentValue, outcomeValue, priorValue]);
 
   const fieldError = (field: string) =>
@@ -595,6 +621,7 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
 
   return (
     <form onSubmit={submit} noValidate>
+      <div className="screen-body">
       <div className="preg disp">
         <h1 id="intent-label">What would you like to understand?</h1>
         <p className="bajada" id="intent-hint">
@@ -604,6 +631,7 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
           <span className="sr-only">What would you like to understand?</span>
           <textarea
             id="intent"
+            className="textarea-scroll"
             rows={1}
             required
             maxLength={MAX_FREE_TEXT_CHARS}
@@ -632,6 +660,7 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
           <span className="sr-only">What would you like to do with what you learn?</span>
           <textarea
             id="outcome"
+            className="textarea-scroll"
             rows={1}
             required
             maxLength={MAX_FREE_TEXT_CHARS}
@@ -685,12 +714,7 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
           className="extra"
           ref={priorDetails}
           onToggle={() => {
-            document
-              .querySelectorAll<HTMLTextAreaElement>(".onboarding-screen .plano textarea")
-              .forEach((field) => {
-                field.style.height = "auto";
-                field.style.height = `${field.scrollHeight}px`;
-              });
+            fitOnboardingTextareas();
           }}
         >
           <summary>
@@ -701,6 +725,7 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
             <span className="sr-only">Previous knowledge (optional)</span>
             <textarea
               id="prior"
+              className="textarea-scroll"
               rows={1}
               maxLength={MAX_FREE_TEXT_CHARS}
               value={priorValue}
@@ -721,6 +746,12 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
           ) : null}
         </details>
       </div>
+      {formNotice ? (
+        <div className="form-avisos">
+          <ErrorNotice error={error} />
+        </div>
+      ) : null}
+      </div>
 
       <div className="acciones pie-l">
         <button
@@ -732,11 +763,6 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
           <span className="ar" aria-hidden="true" />
         </button>
       </div>
-      {formNotice ? (
-        <div className="form-avisos">
-          <ErrorNotice error={error} />
-        </div>
-      ) : null}
     </form>
   );
 }
@@ -968,6 +994,7 @@ function IncompatibleIntention({
 
   return (
     <div className="recovery">
+      <div className="screen-body">
       <section className="caminos-h">
         <CourseStepLabel step={1} label="Onboarding (Suggested subjects)" tight />
         <h2>
@@ -1015,6 +1042,7 @@ function IncompatibleIntention({
           ))}
         </div>
       ) : null}
+      </div>
       <div className="cierre-o">
         <div className="acciones">
           {alternatives.length > 0 ? (
@@ -1100,6 +1128,7 @@ function RecoveryAlternativeCard({
                     <span>What do you want to learn?</span>
                     <textarea
                       id={fieldId("intent")}
+                      className="textarea-scroll"
                       rows={3}
                       required
                       maxLength={MAX_FREE_TEXT_CHARS}
@@ -1130,6 +1159,7 @@ function RecoveryAlternativeCard({
                     <span>Previous knowledge (optional)</span>
                     <textarea
                       id={fieldId("prior")}
+                      className="textarea-scroll"
                       rows={2}
                       maxLength={MAX_FREE_TEXT_CHARS}
                       value={draft.prior_knowledge}
@@ -1140,6 +1170,7 @@ function RecoveryAlternativeCard({
                     <span>What do you want to be able to do or understand?</span>
                     <textarea
                       id={fieldId("outcome")}
+                      className="textarea-scroll"
                       rows={2}
                       required
                       maxLength={MAX_FREE_TEXT_CHARS}
@@ -1212,8 +1243,16 @@ function PrecisionPanel({ request, busy, onChoose, onReset }: PrecisionPanelProp
   const p = request.precision;
   const wrote = request.inputs.initial_intent.trim();
 
+  useEffect(() => {
+    fitOnboardingTextareas();
+    const media = window.matchMedia(DESKTOP_GENERATION);
+    media.addEventListener("change", fitOnboardingTextareas);
+    return () => media.removeEventListener("change", fitOnboardingTextareas);
+  }, [freeText]);
+
   return (
     <article className="refine">
+      <div className="screen-body">
       <CourseStepLabel step={1} label="Onboarding (Refine your subject)" tight />
 
       <h1 className="t" id="precision-label">
@@ -1263,6 +1302,7 @@ function PrecisionPanel({ request, busy, onChoose, onReset }: PrecisionPanelProp
           <span id="free-text-label">Or suggest a different focus</span>
           <textarea
             id="free-text"
+            className="textarea-scroll"
             rows={1}
             maxLength={MAX_FREE_TEXT_CHARS}
             value={freeText}
@@ -1274,13 +1314,13 @@ function PrecisionPanel({ request, busy, onChoose, onReset }: PrecisionPanelProp
             onChange={(e) => {
               setFreeText(e.target.value);
               setOptionId("");
-              e.currentTarget.style.height = "auto";
-              e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
+              fitGrowingTextarea(e.currentTarget);
             }}
             aria-labelledby="free-text-label"
           />
         </label>
       ) : null}
+      </div>
 
       <div className="regla" />
       <div className="acciones">

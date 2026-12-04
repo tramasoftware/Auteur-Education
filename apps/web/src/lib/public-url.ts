@@ -1,15 +1,16 @@
 /**
- * DEMO SWITCH — next time, change `return true` to `return false` by hand.
+ * DEMO SWITCH — set this back to `true` only while working on this machine.
  *
- * `true`  (now): auth redirects and API calls stay on this machine.
+ * `true`: auth redirects and API calls stay on this machine.
  * `false` (demo deploy): use the public host. On Vercel the runtime sees an
  * internal localhost, so the public origin is x-forwarded-host, then
  * NEXT_PUBLIC_SITE_URL, then VERCEL_URL. The browser then calls /api/v1 on
  * that same host. Also set NEXT_PUBLIC_SITE_URL to the public demo URL and
  * do not put http://localhost:8000 in NEXT_PUBLIC_API_URL on Vercel.
+ * Local requests still stay on localhost because they are not on Vercel.
  */
 function localOnly(): boolean {
-  return true;
+  return false;
 }
 
 function stripSlash(value: string): string {
