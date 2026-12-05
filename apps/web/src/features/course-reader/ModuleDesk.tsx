@@ -1200,7 +1200,7 @@ function QuizSheet({
   const questionCount = check?.questions.length ?? 0;
   const mobile = useDeskMobile();
   const bodyRef = useRef<HTMLDivElement>(null);
-  const measureRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLFormElement>(null);
   const desktopPages = quizQuestionPageGroups(questionCount);
   const [mobilePages, setMobilePages] = useState<number[][] | null>(null);
   const questionPages = mobile && mobilePages ? mobilePages : desktopPages;
