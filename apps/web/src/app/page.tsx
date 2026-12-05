@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Create the course you wish existed · Auteur Education",
-  description: "Built around your question, your goal, and what you already know.",
+  description: "Create the course you wish existed.",
 };
 
 export default async function Home() {

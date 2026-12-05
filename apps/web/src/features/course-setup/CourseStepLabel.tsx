@@ -12,6 +12,17 @@ type CourseStepLabelProps = {
 };
 
 export function CourseStepLabel({ step, label, tight = false }: CourseStepLabelProps) {
-  const text = step ? `Step ${step} of ${COURSE_STEP_TOTAL} · ${label}` : label;
-  return <p className={tight ? "course-step course-step--tight" : "course-step"}>{text}</p>;
+  const text = step ? `${step}/${COURSE_STEP_TOTAL} · ${label}` : label;
+  return (
+    <p
+      className={tight ? "course-step course-step--tight" : "course-step"}
+      role={step ? "progressbar" : undefined}
+      aria-valuemin={step ? 1 : undefined}
+      aria-valuemax={step ? COURSE_STEP_TOTAL : undefined}
+      aria-valuenow={step}
+      aria-valuetext={step ? text : undefined}
+    >
+      {text}
+    </p>
+  );
 }

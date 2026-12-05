@@ -1,6 +1,16 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { CourseSetupFrame } from "@/features/course-setup/CourseSetupFrame";
@@ -9,6 +19,23 @@ import { peekLearningRequest, rememberLearningRequest } from "@/lib/session";
 import type { LearningRequest } from "@/types/generator";
 
 import "./proposals.css";
+
+type PathsNavValue = {
+  folderOpen: boolean;
+  setFolderOpen: (open: boolean) => void;
+  closeFolder: () => void;
+  bindClose: (close: (() => void) | null) => void;
+};
+
+const PathsNavContext = createContext<PathsNavValue | null>(null);
+
+export function usePathsNav() {
+  const value = useContext(PathsNavContext);
+  if (!value) {
+    throw new Error("usePathsNav must be used within ProposalsScreen");
+  }
+  return value;
+}
 
 function useLearningRequest(requestId: string | null): LearningRequest | null {
   const cached = requestId ? peekLearningRequest(requestId) : null;
@@ -41,6 +68,37 @@ function useLearningRequest(requestId: string | null): LearningRequest | null {
 }
 
 export function ProposalsScreen({ children }: { children: ReactNode }) {
+  const [folderOpen, setFolderOpen] = useState(false);
+  const closeRef = useRef<(() => void) | null>(null);
+  const bindClose = useCallback((close: (() => void) | null) => {
+    closeRef.current = close;
+  }, []);
+  const closeFolder = useCallback(() => {
+    closeRef.current?.();
+  }, []);
+  const nav = useMemo(
+    () => ({ folderOpen, setFolderOpen, closeFolder, bindClose }),
+    [folderOpen, closeFolder, bindClose],
+  );
+
+  return (
+    <PathsNavContext.Provider value={nav}>
+      <ProposalsChrome folderOpen={folderOpen} onCloseFolder={closeFolder}>
+        {children}
+      </ProposalsChrome>
+    </PathsNavContext.Provider>
+  );
+}
+
+function ProposalsChrome({
+  children,
+  folderOpen,
+  onCloseFolder,
+}: {
+  children: ReactNode;
+  folderOpen: boolean;
+  onCloseFolder: () => void;
+}) {
   const router = useRouter();
   const requestId = useSearchParams().get("request");
   const request = useLearningRequest(requestId);
@@ -53,6 +111,8 @@ export function ProposalsScreen({ children }: { children: ReactNode }) {
   const reviseHref = requestId
     ? `/onboarding?request=${requestId}&revise=precision`
     : "/onboarding";
+  const pathsHref = requestId ? `/proposals?request=${requestId}` : "/proposals";
+  const showBack = folderOpen || canRevisePrecision;
 
   useEffect(() => {
     if (!confirmBack) {
@@ -70,12 +130,17 @@ export function ProposalsScreen({ children }: { children: ReactNode }) {
   return (
     <CourseSetupFrame
       title="Your learning path"
-      showBack={canRevisePrecision}
-      backHref={reviseHref}
-      backLabel="Back"
-      backAriaLabel="Back to your focus"
+      showBack={showBack}
+      backHref={folderOpen ? pathsHref : reviseHref}
+      backLabel={folderOpen ? "Back to learning paths" : "Back"}
+      backAriaLabel={folderOpen ? "Back to learning paths" : "Back to your focus"}
+      backClassName={folderOpen ? "is-path-back" : undefined}
       onBackClick={(event) => {
         event.preventDefault();
+        if (folderOpen) {
+          onCloseFolder();
+          return;
+        }
         setConfirmBack(true);
       }}
       mainClassName="paths-main"

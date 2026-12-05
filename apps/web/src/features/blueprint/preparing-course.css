@@ -30,11 +30,13 @@
 }
 
 .landing.preparing-screen .gen h1 {
-  max-width: 16ch;
-  margin: 0 0 18px;
+  max-width: 22ch;
+  margin: 0 0 28px;
   color: var(--m-1);
-  font-size: clamp(calc(30px * var(--ft, 1)), calc(3.6vw * var(--ft, 1)), calc(50px * var(--ft, 1)));
-  line-height: 1.04;
+  font-family: var(--font-editorial), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(calc(32px * var(--ft, 1)), calc(3.4vw * var(--ft, 1)), calc(48px * var(--ft, 1)));
+  line-height: 1.08;
   letter-spacing: -0.02em;
 }
 
@@ -216,13 +218,17 @@
 }
 
 .landing.preparing-screen .arma .hoja .tt {
-  display: block;
+  display: -webkit-box;
+  overflow: hidden;
   margin-bottom: 12px;
   color: var(--tinta);
   font-family: var(--font-editorial), Georgia, serif;
   font-size: calc(19px * var(--ft, 1));
   line-height: 1.15;
   letter-spacing: -0.014em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 .landing.preparing-screen .arma .hoja .ln {
@@ -300,6 +306,10 @@
 }
 
 @media (max-width: 920px) {
+  .landing.preparing-screen .gen h1 {
+    font-size: calc(36px * var(--ft, 1));
+  }
+
   .landing.preparing-screen .preparing-main {
     width: calc(100% - 40px);
   }
@@ -322,5 +332,46 @@
   .landing.preparing-screen .gen .via i,
   .landing.preparing-screen .arma .tapa.va .sello {
     transition: none;
+  }
+}
+
+@media (min-width: 921px) {
+  .preparing-overlay {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .preparing-overlay > .landing {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .landing.preparing-screen .preparing-main {
+    display: flex;
+    flex-direction: column;
+    width: var(--gen-column-wide, min(1180px, calc(100% - 64px)));
+    overflow: hidden;
+  }
+
+  .landing.preparing-screen .gen {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    padding: 24px 0;
+    overflow: hidden;
+  }
+}
+
+/* The query container is the full waiting column. The status copy in the
+   other waiting screen stays on its 520px measure and is not scaled here. */
+@media (min-width: 1920px) {
+  .landing.preparing-screen .gen {
+    width: 100%;
+    container-type: inline-size;
+  }
+
+  .landing.preparing-screen .gen h1 {
+    font-size: clamp(calc(48px * var(--ft, 1)), calc(4.068cqi * var(--ft, 1)), calc(56px * var(--ft, 1)));
   }
 }

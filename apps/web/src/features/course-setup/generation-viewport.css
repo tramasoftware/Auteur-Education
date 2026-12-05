@@ -1,0 +1,60 @@
+/* Desktop document scroll is locked only while a course-generation screen is
+   mounted. Landing, home, library, profile, and the course reader do not use
+   these classes, so this file must not target .landing or .course-setup alone. */
+
+@media (min-width: 921px) {
+  html:has(.onboarding-screen),
+  html:has(.proposals-screen),
+  html:has(.preparing-screen),
+  html:has(.stage-preparing-screen),
+  body:has(.onboarding-screen),
+  body:has(.proposals-screen),
+  body:has(.preparing-screen),
+  body:has(.stage-preparing-screen) {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body:has(.onboarding-screen) > div:has(.onboarding-screen),
+  body:has(.proposals-screen) > div:has(.proposals-screen),
+  body:has(.preparing-screen) > div:has(.preparing-screen),
+  body:has(.stage-preparing-screen) > div:has(.stage-preparing-screen) {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .landing.onboarding-screen,
+  .landing.proposals-screen,
+  .landing.preparing-screen,
+  .landing.stage-preparing-screen {
+    /* Floors apply only when the viewport can hold them. */
+    --gen-column: min(1520px, max(1120px, 58vw), calc(100% - 80px));
+    --gen-column-wide: min(1600px, max(1180px, 61.5vw), calc(100% - 64px));
+    --gen-header: min(1680px, max(1280px, 66.7vw), calc(100% - 64px));
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .landing.onboarding-screen .top,
+  .landing.proposals-screen .top,
+  .landing.preparing-screen .top,
+  .landing.stage-preparing-screen .top {
+    max-width: var(--gen-header);
+  }
+
+  .landing.onboarding-screen .topfix,
+  .landing.proposals-screen .topfix,
+  .landing.preparing-screen .topfix,
+  .landing.stage-preparing-screen .topfix {
+    flex: none;
+  }
+
+  .landing.onboarding-screen .question-main,
+  .landing.proposals-screen .paths-main,
+  .landing.preparing-screen .preparing-main,
+  .landing.stage-preparing-screen .stage-preparing-main {
+    min-height: 0;
+  }
+}

@@ -29,6 +29,7 @@
   display: inline-flex;
   align-items: center;
   justify-self: start;
+  min-width: 0;
   min-height: 44px;
   color: var(--m-2);
   font-size: calc(10px * var(--ft, 1));
@@ -40,6 +41,10 @@
 
 .landing.course-setup .back:hover {
   color: var(--m-1);
+}
+
+.landing.course-setup .back.is-path-back {
+  letter-spacing: 0.08em;
 }
 
 .landing.course-setup .ar {
@@ -88,6 +93,62 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+.landing.course-setup .donde.donde-account {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+  color: var(--m-1);
+  font-size: calc(13px * var(--ft, 1));
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.landing.course-setup .reader-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.landing.course-setup .reader-account-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.landing.course-setup .reader-account .avatar {
+  display: inline-grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  place-items: center;
+}
+
+.landing.course-setup .reader-account .avatar img,
+.landing.course-setup .reader-account .avatar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.landing.course-setup .reader-account:hover .avatar {
+  outline: 1px solid var(--m-1);
+  outline-offset: -1px;
+}
+
+.landing.course-setup .reader-account:focus-visible {
+  outline: 2px solid var(--borgona);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 .landing.onboarding-screen .preg {
@@ -832,11 +893,40 @@
   display: flex;
   flex-direction: column;
   padding-top: 36px;
-  color: var(--tinta);
+  color: var(--ink, var(--tinta));
+}
+
+/* Folder fills follow the reference screen, in that order. The active tone is a darker step of the same color. */
+.landing.onboarding-screen .recovery .lomo:nth-child(1) {
+  --fill: #c6d4df;
+  --fill-on: #8eabbe;
+  --ink: #191c37;
+  --ink-soft: rgba(25, 28, 55, 0.82);
+  --ink-faint: rgba(25, 28, 55, 0.62);
+  --line: rgba(25, 28, 55, 0.18);
+}
+
+.landing.onboarding-screen .recovery .lomo:nth-child(2) {
+  --fill: #4a3034;
+  --fill-on: #2a181b;
+  --ink: #f9f8f7;
+  --ink-soft: rgba(249, 248, 247, 0.88);
+  --ink-faint: rgba(249, 248, 247, 0.68);
+  --line: rgba(249, 248, 247, 0.22);
+}
+
+.landing.onboarding-screen .recovery .lomo:nth-child(3) {
+  --fill: #d8d2c8;
+  --fill-on: #b3ab9f;
+  --ink: #191c37;
+  --ink-soft: rgba(25, 28, 55, 0.82);
+  --ink-faint: rgba(25, 28, 55, 0.62);
+  --line: rgba(25, 28, 55, 0.18);
 }
 
 .landing.onboarding-screen .recovery .sol {
-  --tabc: #b3c3d0;
+  --tabc: var(--fill, #c6d4df);
+  color: var(--ink, var(--tinta));
   position: absolute;
   top: 0;
   left: 16px;
@@ -850,7 +940,6 @@
   border: 0;
   border-radius: 12px 12px 0 0;
   background: var(--tabc);
-  color: var(--tinta);
   font-family: var(--font-editorial), Georgia, serif;
   font-size: calc(15px * var(--ft, 1));
   font-weight: 400;
@@ -899,9 +988,9 @@
   flex: 1;
   flex-direction: column;
   border-radius: 6px;
-  background: #c6d4df;
+  background: var(--fill, #c6d4df);
+  color: var(--ink, var(--tinta));
   transition:
-    background 300ms ease,
     color 300ms ease,
     transform 250ms ease;
 }
@@ -932,7 +1021,6 @@
 
 .landing.onboarding-screen .recovery .pick b {
   display: block;
-  max-width: 22ch;
   margin-bottom: 12px;
   font-family: var(--font-editorial), Georgia, serif;
   font-size: clamp(calc(22px * var(--ft, 1)), calc(2vw * var(--ft, 1)), calc(28px * var(--ft, 1)));
@@ -942,10 +1030,9 @@
 }
 
 .landing.onboarding-screen .recovery .sint {
-  display: block;
-  max-width: 42ch;
+  display: none;
   margin: 0 0 16px;
-  color: rgba(37, 42, 64, 0.82);
+  color: var(--ink-soft, rgba(37, 42, 64, 0.82));
   font-family: var(--font-ui);
   font-size: calc(14.5px * var(--ft, 1));
   line-height: 1.55;
@@ -974,10 +1061,14 @@
   content: " −";
 }
 
+.landing.onboarding-screen .recovery .lomo.abierta .sint {
+  display: block;
+}
+
 .landing.onboarding-screen .recovery .mas {
   margin: 0 0 16px;
   padding-top: 16px;
-  border-top: 1px solid rgba(37, 42, 64, 0.18);
+  border-top: 1px solid var(--line, rgba(37, 42, 64, 0.18));
 }
 
 .landing.onboarding-screen .recovery .mas dl {
@@ -992,7 +1083,7 @@
 
 .landing.onboarding-screen .recovery .mas dt {
   padding-top: 3px;
-  color: rgba(37, 42, 64, 0.6);
+  color: var(--ink-faint, rgba(37, 42, 64, 0.6));
   font-size: calc(9px * var(--ft, 1));
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -1001,7 +1092,7 @@
 
 .landing.onboarding-screen .recovery .mas dd {
   margin: 0;
-  color: rgba(37, 42, 64, 0.88);
+  color: var(--ink-soft, rgba(37, 42, 64, 0.88));
 }
 
 .landing.onboarding-screen .recovery .editor .plano {
@@ -1013,7 +1104,7 @@
 .landing.onboarding-screen .recovery .editor-label {
   display: block;
   margin-bottom: 8px;
-  color: rgba(37, 42, 64, 0.6);
+  color: var(--ink-faint, rgba(37, 42, 64, 0.6));
   font-family: var(--font-ui);
   font-size: calc(9px * var(--ft, 1));
   font-weight: 600;
@@ -1037,7 +1128,7 @@
   justify-content: flex-end;
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid rgba(37, 42, 64, 0.18);
+  border-top: 1px solid var(--line, rgba(37, 42, 64, 0.18));
 }
 
 .landing.onboarding-screen .recovery .marca {
@@ -1047,7 +1138,7 @@
   padding: 10px 4px 10px 12px;
   border: 0;
   background: none;
-  color: var(--m-1);
+  color: var(--ink, var(--m-1));
   font-family: var(--font-ui);
   font-size: calc(9.5px * var(--ft, 1));
   font-weight: 600;
@@ -1062,67 +1153,49 @@
 }
 
 .landing.onboarding-screen .recovery .lomo.is-on .caja {
-  background: var(--noche-2);
-  color: #f2f0ef;
+  background: var(--fill-on, var(--noche-2));
 }
 
 .landing.onboarding-screen .recovery .lomo.is-on .sol {
-  --tabc: var(--noche-3);
-  color: rgba(242, 240, 239, 0.9);
+  --tabc: var(--fill-on, var(--noche-3));
 }
 
-.landing.onboarding-screen .recovery .lomo.is-on .sint,
-.landing.onboarding-screen .recovery .lomo.is-on .mas dd {
-  color: rgba(242, 240, 239, 0.88);
+.landing.onboarding-screen .recovery .plano textarea {
+  color: var(--ink, var(--m-1));
+  border-bottom-color: var(--line, rgba(37, 42, 64, 0.3));
 }
 
-.landing.onboarding-screen .recovery .lomo.is-on .mas,
-.landing.onboarding-screen .recovery .lomo.is-on .pie {
-  border-top-color: rgba(242, 240, 239, 0.16);
+.landing.onboarding-screen .recovery .plano textarea:focus {
+  border-bottom-color: var(--ink, var(--m-1));
 }
 
-.landing.onboarding-screen .recovery .lomo.is-on .mas dt,
-.landing.onboarding-screen .recovery .lomo.is-on .editor .plano span,
-.landing.onboarding-screen .recovery .lomo.is-on .editor-label {
-  color: rgba(242, 240, 239, 0.62);
+.landing.onboarding-screen .recovery .niv {
+  border-color: var(--line, rgba(37, 42, 64, 0.22));
 }
 
-.landing.onboarding-screen .recovery .lomo.is-on .marca {
-  color: #f2f0ef;
+.landing.onboarding-screen .recovery .niv b,
+.landing.onboarding-screen .recovery .niv small {
+  color: var(--ink, var(--m-1));
 }
 
-.landing.onboarding-screen .recovery .lomo.is-on .plano textarea {
-  color: #f2f0ef;
-  border-bottom-color: rgba(242, 240, 239, 0.4);
+.landing.onboarding-screen .recovery .niv .c {
+  border-color: var(--ink-soft, rgba(37, 42, 64, 0.5));
 }
 
-.landing.onboarding-screen .recovery .lomo.is-on .niv {
-  border-color: rgba(242, 240, 239, 0.35);
+.landing.onboarding-screen .recovery .niv .c::after {
+  background: var(--ink, var(--m-1));
 }
 
-.landing.onboarding-screen .recovery .lomo.is-on .niv b,
-.landing.onboarding-screen .recovery .lomo.is-on .niv small {
-  color: rgba(242, 240, 239, 0.9);
-}
-
-.landing.onboarding-screen .recovery .lomo.is-on .niv .c {
-  border-color: rgba(242, 240, 239, 0.7);
-}
-
-.landing.onboarding-screen .recovery .lomo.is-on .niv .c::after {
-  background: #f2f0ef;
-}
-
-.landing.onboarding-screen .recovery .lomo.is-on .niv:has(input:checked) {
-  border-color: #f2f0ef;
-  background: rgba(255, 255, 255, 0.08);
+.landing.onboarding-screen .recovery .niv:has(input:checked) {
+  border-color: var(--ink, var(--m-1));
+  background: color-mix(in srgb, var(--ink, #191c37) 8%, transparent);
 }
 
 .landing.onboarding-screen .recovery .cierre-o {
   position: relative;
   z-index: 0;
-  margin-top: 28px;
-  padding-top: 8px;
+  margin-top: 12px;
+  padding-top: 22px;
   padding-bottom: 28px;
   border-top: 1px solid rgba(37, 42, 64, 0.1);
 }
@@ -1141,8 +1214,9 @@
 .landing.onboarding-screen .recovery .btn.fantasma {
   background: none;
   color: var(--tinta);
-  outline: 1px solid rgba(37, 42, 64, 0.3);
+  outline: 1px solid #111;
   outline-offset: -1px;
+  text-decoration: none;
 }
 
 .landing.onboarding-screen .recovery .btn.fantasma:hover:not(:disabled) {
@@ -1194,7 +1268,28 @@
   letter-spacing: -0.012em;
 }
 
+.landing.onboarding-screen .refine .cita-l summary {
+  display: contents;
+  cursor: default;
+  list-style: none;
+}
+
+@media (min-width: 641px) {
+  .landing.onboarding-screen .refine .cita-l summary {
+    pointer-events: none;
+  }
+}
+
+.landing.onboarding-screen .refine .cita-l summary::-webkit-details-marker {
+  display: none;
+}
+
+.landing.onboarding-screen .refine .cita-l .cita-chevron {
+  display: none;
+}
+
 .landing.onboarding-screen .refine .cita-l .cita-q {
+  margin: 0;
   font-size: clamp(calc(15px * var(--ft, 1)), calc(1.5vw * var(--ft, 1)), calc(17px * var(--ft, 1)));
   line-height: 1.35;
 }
@@ -1266,6 +1361,10 @@
   font-size: calc(18px * var(--ft, 1));
   font-weight: 400;
   letter-spacing: -0.014em;
+}
+
+.landing.onboarding-screen .refine .op .tx .tx-desc {
+  display: block;
 }
 
 .landing.onboarding-screen .refine .op .tx em {
@@ -1423,8 +1522,25 @@
     width: 100%;
   }
 
-  .landing.onboarding-screen .niveles {
-    grid-template-columns: 1fr;
+  .landing.onboarding-screen .recovery .sint {
+    display: block;
+  }
+
+  .landing.onboarding-screen .preg .niveles .niv > small {
+    display: none;
+  }
+
+  .landing.onboarding-screen .preg .niveles {
+    margin-top: 10px;
+    gap: 8px;
+  }
+
+  .landing.onboarding-screen .preg .niv {
+    padding: 8px 12px;
+  }
+
+  .landing.onboarding-screen .preg .niv .c {
+    margin-bottom: 6px;
   }
 
   .landing.onboarding-screen .pie-l {
@@ -1522,12 +1638,123 @@
     display: none;
   }
 
-  .landing.course-setup .ar.izq {
+  .landing.course-setup .back .ar.izq {
     margin: 0;
   }
 
   .landing.onboarding-screen .preg h1 {
     font-size: calc(32px * var(--ft, 1));
+  }
+
+  .landing.onboarding-screen .question-main,
+  .landing.onboarding-screen .question-main:has(.recovery) {
+    flex: 0 1 auto;
+    margin-bottom: 8px;
+  }
+
+  .landing.onboarding-screen .plano textarea {
+    min-height: calc(1.5em * 3 + 16px);
+  }
+
+  .landing.onboarding-screen .refine .cita-l {
+    display: block;
+    margin-top: 20px;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .landing.onboarding-screen .refine .cita-l summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1px solid rgba(37, 42, 64, 0.18);
+    border-radius: 4px;
+    background: rgba(37, 42, 64, 0.03);
+    cursor: pointer;
+  }
+
+  .landing.onboarding-screen .refine .cita-l .cita-chevron {
+    display: block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-top: 1.5px solid var(--m-2);
+    border-right: 1.5px solid var(--m-2);
+    transform: rotate(45deg);
+    transform-origin: center;
+    transition: transform 200ms ease;
+  }
+
+  .landing.onboarding-screen .refine .cita-l[open] .cita-chevron {
+    transform: rotate(135deg);
+  }
+
+  .landing.onboarding-screen .refine .cita-l .lab {
+    letter-spacing: 0.14em;
+  }
+
+  .landing.onboarding-screen .refine .cita-l .cita-q {
+    margin-top: 10px;
+    padding: 0 2px 2px;
+    font-size: calc(15px * var(--ft, 1));
+  }
+
+  .landing.onboarding-screen .refine .op .tx em {
+    display: none;
+  }
+
+  .landing.onboarding-screen .refine .op .tx .tx-desc {
+    font-size: calc(12.5px * var(--ft, 1));
+    line-height: 1.45;
+  }
+
+  .landing.onboarding-screen .refine .campo textarea {
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid rgba(37, 42, 64, 0.22);
+    border-radius: 4px;
+    background: #fff;
+  }
+
+  .landing.onboarding-screen .refine .campo textarea:focus {
+    border-color: var(--borgona);
+  }
+
+  .landing.onboarding-screen .recovery .sol {
+    display: none;
+  }
+
+  .landing.onboarding-screen .recovery .lomo {
+    padding-top: 0;
+  }
+
+  .landing.onboarding-screen .recovery .lomo.is-on .sol {
+    display: none;
+  }
+
+  .landing.onboarding-screen .recovery .caminos {
+    gap: 20px;
+    padding-bottom: 0;
+  }
+
+  .landing.onboarding-screen .recovery .cierre-o {
+    margin-top: 12px;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-top: 0;
+  }
+
+  .landing.onboarding-screen .recovery .acciones .btn,
+  .landing.onboarding-screen .recovery .acciones .reform-link {
+    width: 100%;
+  }
+
+  .landing.onboarding-screen .recovery .acciones .nota {
+    flex: 1 1 100%;
+    max-width: none;
   }
 }
 
@@ -1678,5 +1905,196 @@
 
   .landing.course-setup .stage-failure .btn {
     width: 100%;
+  }
+}
+
+/* Desktop generation column: the screen fills the viewport, the body scrolls
+   when a field or folder grows, and the primary action stays in view. */
+@media (min-width: 921px) {
+  .landing.onboarding-screen .topfix {
+    flex: none;
+  }
+
+  .landing.onboarding-screen .question-main,
+  .landing.onboarding-screen .question-main:has(.recovery) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: var(--gen-column, min(1120px, calc(100% - 80px)));
+    min-height: 0;
+    margin: 8px auto 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .landing.onboarding-screen .question-main:has(.recovery) {
+    width: var(--gen-column-wide, min(1180px, calc(100% - 64px)));
+  }
+
+  .landing.onboarding-screen .question-main:has(.stage-failure) {
+    overflow-y: auto;
+  }
+
+  .landing.onboarding-screen .question-main > article.lect,
+  .landing.onboarding-screen .question-main > .flex,
+  .landing.onboarding-screen article.lect > form,
+  .landing.onboarding-screen .refine,
+  .landing.onboarding-screen .recovery {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .landing.onboarding-screen .question-main > .flex:not(:has(.refine, .recovery)) {
+    overflow-y: auto;
+  }
+
+  .landing.onboarding-screen .screen-body {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .landing.onboarding-screen .pie-l,
+  .landing.onboarding-screen .refine > .acciones,
+  .landing.onboarding-screen .recovery > .cierre-o {
+    flex: none;
+  }
+
+  .landing.onboarding-screen .refine > .acciones {
+    justify-content: flex-end;
+  }
+
+  .landing.onboarding-screen .recovery .acciones .nota {
+    order: -1;
+    margin-right: auto;
+  }
+
+  .landing.onboarding-screen .question-main .stage-failure {
+    flex: none;
+    margin: 8px auto 12px;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg {
+    margin-bottom: 18px;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg h1 {
+    font-size: clamp(calc(28px * var(--ft, 1)), calc(2.8vw * var(--ft, 1)), calc(40px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg h2 {
+    font-size: clamp(calc(18px * var(--ft, 1)), calc(1.8vw * var(--ft, 1)), calc(22px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .bajada {
+    margin-top: 6px;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .plano,
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg:not(.disp) .plano {
+    margin-top: 8px;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .plano textarea {
+    padding: 0 0 6px;
+    line-height: 1.35;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .niveles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .niv {
+    padding: 12px 12px 10px;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .extra summary {
+    min-height: 48px;
+  }
+
+  .landing.onboarding-screen .plano textarea,
+  .landing.onboarding-screen .refine .campo textarea,
+  .landing.onboarding-screen .recovery .plano textarea {
+    max-height: calc(1.35em * 3 + 16px);
+    overflow-y: auto;
+  }
+
+  .landing.onboarding-screen .refine .bajada {
+    margin-top: 12px;
+  }
+
+  .landing.onboarding-screen .refine .cita-l {
+    margin-top: 16px;
+  }
+
+  .landing.onboarding-screen .refine .regla {
+    margin: 16px 0;
+  }
+
+  .landing.onboarding-screen .refine .ops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .landing.onboarding-screen .refine .op {
+    min-height: 0;
+    padding: 14px 16px;
+  }
+
+  .landing.onboarding-screen .refine .campo {
+    margin-top: 16px;
+  }
+}
+
+/* Column-relative type only once the desktop column can grow past 1120px.
+   container-type stays on the scroll region: the screen root contains fixed dialogs. */
+@media (min-width: 1920px) {
+  .landing.onboarding-screen .screen-body {
+    width: 100%;
+    container-type: inline-size;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg h1 {
+    font-size: clamp(calc(40px * var(--ft, 1)), calc(3.571cqi * var(--ft, 1)), calc(52px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg h2 {
+    font-size: clamp(calc(22px * var(--ft, 1)), calc(1.964cqi * var(--ft, 1)), calc(26px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .bajada {
+    font-size: clamp(calc(15px * var(--ft, 1)), calc(1.339cqi * var(--ft, 1)), calc(17px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen .refine h1.t {
+    font-size: clamp(calc(44px * var(--ft, 1)), calc(3.929cqi * var(--ft, 1)), calc(52px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen .refine .bajada {
+    font-size: clamp(calc(15.5px * var(--ft, 1)), calc(1.384cqi * var(--ft, 1)), calc(17px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen .recovery .caminos-h h2 {
+    font-size: clamp(calc(38px * var(--ft, 1)), calc(3.22cqi * var(--ft, 1)), calc(46px * var(--ft, 1)));
+  }
+
+  .landing.onboarding-screen .recovery .pick b {
+    font-size: clamp(calc(28px * var(--ft, 1)), calc(2.373cqi * var(--ft, 1)), calc(34px * var(--ft, 1)));
+  }
+}
+
+@media (min-width: 1920px) and (min-height: 1200px) {
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg {
+    margin-bottom: 24px;
+  }
+
+  .landing.onboarding-screen:has(article.lect:not([hidden])) .niveles {
+    gap: 12px;
+    margin-top: 16px;
   }
 }

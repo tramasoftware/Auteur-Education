@@ -2,16 +2,24 @@
 
 import type { MouseEvent, ReactNode } from "react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 import { JourneyFrame, useJourneyStepValue } from "@/components/layout";
+import { MemberMobileNav } from "@/features/home/MemberMobileNav";
 import { LandingFooter } from "@/features/landing/LandingFooter";
+import { accountSession } from "@/lib/auth/claims";
+import { createClient } from "@/lib/supabase/browser";
 import "@/features/landing/landing.css";
 import "@/features/onboarding/onboarding.css";
+import "./generation-viewport.css";
+import "./mobile-chrome.css";
 
 type CourseSetupFrameProps = {
   children: ReactNode;
   /** Right-hand screen title. Omitted on onboarding, where it follows the step. */
-  title?: string;
+  title?: ReactNode;
+  /** Course reader wordmark goes home once a registered session is known. */
+  memberHome?: boolean;
   backHref?: string;
   backLabel?: string;
   backAriaLabel?: string;
@@ -19,19 +27,54 @@ type CourseSetupFrameProps = {
   showBack?: boolean;
   /** Runs with the back link, for example to leave a loading overlay. */
   onBackClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+  backClassName?: string;
   mainClassName?: string;
   screenClassName?: string;
   /** Public footer chrome; omitted during onboarding, proposals, and Blueprint. */
   showFooter?: boolean;
+  /**
+   * Reader and outline keep the member destinations. Hidden from 921px up.
+   */
+  mobileNav?: "home" | "courses";
 };
 
-/**
- * Shared chrome for the course-setup sequence. The prototype repeats this
- * header and footer in each document; the label on the right and the back
- * link change with the screen.
- */
-function ScreenTitle({ title }: { title?: string }) {
+function useMemberLogoHref(enabled: boolean): string {
+  const [href, setHref] = useState("/");
+
+  useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+    let cancelled = false;
+    createClient()
+      .auth.getClaims()
+      .then(({ data, error }) => {
+        if (cancelled) {
+          return;
+        }
+        const session = accountSession(
+          error ? undefined : (data?.claims as Record<string, unknown> | undefined),
+        );
+        setHref(session.status === "registered" ? "/home" : "/");
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setHref("/");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled]);
+
+  return enabled ? href : "/";
+}
+
+function ScreenTitle({ title }: { title?: ReactNode }) {
   const step = useJourneyStepValue();
+  if (title !== undefined && typeof title !== "string") {
+    return <div className="donde donde-account">{title}</div>;
+  }
   const resolvedTitle =
     title ??
     (!step || step.hidden || step.substepLabel === "Initial form"
@@ -40,20 +83,31 @@ function ScreenTitle({ title }: { title?: string }) {
   return <p className="donde">{resolvedTitle}</p>;
 }
 
+/**
+ * Shared chrome for the course-setup sequence. The prototype repeats this
+ * header and footer in each document; the label on the right and the back
+ * link change with the screen.
+ */
 export function CourseSetupFrame({
   children,
   title,
+  memberHome = false,
   backHref = "/",
   backLabel = "Exit",
   backAriaLabel = "Exit course setup",
   showBack = true,
   onBackClick,
+  backClassName,
   mainClassName = "question-main",
   screenClassName,
   showFooter = false,
+  mobileNav,
 }: CourseSetupFrameProps) {
+  const logoHref = useMemberLogoHref(memberHome);
   return (
-    <div className={`landing course-setup${screenClassName ? ` ${screenClassName}` : ""}`}>
+    <div
+      className={`landing course-setup${mobileNav ? " ae-has-mobile-nav" : ""}${screenClassName ? ` ${screenClassName}` : ""}`}
+    >
       <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
       <link
         rel="stylesheet"
@@ -64,7 +118,7 @@ export function CourseSetupFrame({
           <div className="top">
             {showBack ? (
               <Link
-                className="back"
+                className={backClassName ? `back ${backClassName}` : "back"}
                 href={backHref}
                 aria-label={backAriaLabel}
                 onClick={onBackClick}
@@ -75,7 +129,11 @@ export function CourseSetupFrame({
             ) : (
               <span className="back" aria-hidden="true" />
             )}
-            <Link className="marca" href="/" aria-label="Auteur Education">
+            <Link
+              className="marca"
+              href={logoHref}
+              aria-label={logoHref === "/home" ? "Auteur Education home" : "Auteur Education"}
+            >
               <span className="m1">Auteur</span>
               <span className="m2">Education</span>
             </Link>
@@ -83,6 +141,7 @@ export function CourseSetupFrame({
           </div>
         </header>
         <main className={mainClassName}>{children}</main>
+        {mobileNav ? <MemberMobileNav current={mobileNav} /> : null}
         {showFooter ? <LandingFooter /> : null}
       </JourneyFrame>
     </div>

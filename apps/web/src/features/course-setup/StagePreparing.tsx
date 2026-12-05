@@ -14,8 +14,6 @@ type StagePreparingProps = {
   backHref: string;
   backLabel: string;
   backAriaLabel: string;
-  heading: string;
-  readyHeading: string;
   phases: readonly string[];
   /**
    * Ease the bar toward 94% across this many milliseconds. Chosen to sit near
@@ -39,8 +37,6 @@ export function StagePreparing({
   backHref,
   backLabel,
   backAriaLabel,
-  heading,
-  readyHeading,
   phases,
   approachMs,
   crawlMs = 14000,
@@ -60,7 +56,9 @@ export function StagePreparing({
     () => false,
   );
 
-  onContinueRef.current = onContinue;
+  useEffect(() => {
+    onContinueRef.current = onContinue;
+  });
 
   useEffect(() => {
     readyRef.current = ready;
@@ -137,10 +135,7 @@ export function StagePreparing({
       >
         <section className={ready ? "gen listo" : "gen"} aria-busy={!ready}>
           <div>
-            <h1>{ready ? readyHeading : heading}</h1>
-            <div className="reg" aria-live="polite">
-              <p className="act">{phase}</p>
-            </div>
+            <h1 aria-live="polite">{phase}</h1>
             <div className="avance">
               <span className="via">
                 <i style={{ width: `${progress}%` }} />
@@ -161,6 +156,25 @@ export const PROPOSAL_PHASES = [
   "Checking that each path is distinct…",
   "Writing what each path includes and leaves out…",
 ] as const;
+
+/** Focus selection, then the same path work. The bar is not server progress. */
+export const FOCUS_PHASES = [
+  "Setting the focus you chose…",
+  "Shaping the learning objective…",
+  "Separating different ways into the subject…",
+  "Checking that each path is distinct…",
+  "Writing what each path includes and leaves out…",
+] as const;
+
+/** Reading the intention form. Usually shorter than the path wait. */
+export const INTENTION_PHASES = [
+  "Reading what you want to understand…",
+  "Checking that text and audio can teach it…",
+  "Noting where you are starting from…",
+  "Holding onto the result you want…",
+] as const;
+
+export const INTENTION_APPROACH_MS = 16_000;
 
 /** Objective formulation plus one proposal call. The bar is not server progress. */
 export const PROPOSAL_APPROACH_MS = 75_000;

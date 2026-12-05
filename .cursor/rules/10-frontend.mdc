@@ -49,7 +49,7 @@ Intent
 → Knowledge Check
 ```
 
-The Blueprint is still generated. It is not a screen (`DEC-022`). Course preparation covers that generation, the system confirmation, and the first outline.
+The Blueprint is still generated. It is not a screen (`DEC-022`). Course preparation covers that generation, the system confirmation, the outline, and the first lesson of module 1. The course view opens when that lesson can be read, or when that generation has failed.
 
 Avoid turning Auteur into a generic AI chat interface.
 

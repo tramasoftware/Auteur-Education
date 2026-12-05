@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { CourseFilm } from "./CourseFilm";
-import { CourseFolders } from "./CourseFolders";
 import { EditorialFrame } from "./EditorialFrame";
 
 const topics = [
@@ -15,17 +14,15 @@ export function LandingPage() {
       <main className="lp">
         <section className="lp-hero">
           <div>
-            <span className="k">Courses created with AI</span>
             <h1>Create the course you wish existed.</h1>
-            <p className="sub">Built around your question, your goal, and what you already know.</p>
             <div className="cta">
               <CreateCourseLink />
             </div>
-            <p className="prom">Your first lesson is free with an account. No card needed.</p>
           </div>
           <CourseFilm />
         </section>
 
+        {/* Colección oculta temporalmente
         <section className="lp-sec" id="coleccion">
           <div className="col-cab">
             <div>
@@ -35,6 +32,7 @@ export function LandingPage() {
           </div>
           <CourseFolders />
         </section>
+        */}
 
         <section className="ae-topics" aria-labelledby="ae-topics-title">
           <div className="ae-topics-head">
@@ -91,22 +89,15 @@ export function LandingPage() {
               </dl>
               <p className="ae-ai-brief-end">A syllabus shaped around these answers.</p>
             </article>
-            <p className="ae-ai-caption">One question. A course of your own.</p>
           </div>
         </section>
 
         <section className="lp-sec ae-sources ae-source-editorial" aria-labelledby="ae-sources-title">
-          <span className="k">Sources and perspectives</span>
           <h2 id="ae-sources-title">
             Go straight
             <br />
             to <em>the source.</em>
           </h2>
-          <p className="ae-source-deck">
-            Follow the references. Compare perspectives.
-            <br />
-            Form a view of your own.
-          </p>
           <div className="ae-reference-shelf">
             <span className="ae-reference-caption">Cited in the architecture course</span>
             <div className="ae-reference-links">
@@ -140,7 +131,7 @@ export function LandingPage() {
           <div className="ae-closing-copy">
             <h2 id="ae-closing-title">A new question starts here.</h2>
             <p className="ae-closing-price">
-              First lesson free. Then US$11.99 per course or US$25.99/month. VAT included.
+              US$11.99 per course or US$25.99/month. VAT included.
             </p>
           </div>
           <Link className="btn" href="/onboarding?new=1">

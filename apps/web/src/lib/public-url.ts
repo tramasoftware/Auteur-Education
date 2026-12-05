@@ -1,8 +1,17 @@
 /**
- * Local defaults stay for the dev machine. On the deployed demo, the browser
- * calls /api/v1 on the same host. Server Components use the internal API
- * binding so they are not blocked by Vercel Deployment Protection.
+ * DEMO SWITCH — set this back to `true` only while working on this machine.
+ *
+ * `true`: auth redirects and API calls stay on this machine.
+ * `false` (demo deploy): use the public host. On Vercel the runtime sees an
+ * internal localhost, so the public origin is x-forwarded-host, then
+ * NEXT_PUBLIC_SITE_URL, then VERCEL_URL. The browser then calls /api/v1 on
+ * that same host. Also set NEXT_PUBLIC_SITE_URL to the public demo URL and
+ * do not put http://localhost:8000 in NEXT_PUBLIC_API_URL on Vercel.
+ * Local requests still stay on localhost because they are not on Vercel.
  */
+function localOnly(): boolean {
+  return false;
+}
 
 function stripSlash(value: string): string {
   return value.replace(/\/$/, "");
@@ -54,8 +63,15 @@ type RequestLike = {
   nextUrl: { origin: string; host: string };
 };
 
-/** Browser-facing origin. Ignores an internal localhost host behind the Vercel proxy. */
+function onVercel(): boolean {
+  return Boolean(process.env.VERCEL);
+}
+
+/** Browser-facing origin. With localOnly(), the request host is the only origin. */
 export function requestOrigin(request: RequestLike): string {
+  if (localOnly() || !onVercel()) {
+    return request.nextUrl.origin;
+  }
   const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
   const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
   if (forwardedHost && !isLocalHost(forwardedHost)) {
@@ -73,7 +89,8 @@ export function redirectTo(request: RequestLike, path: string): URL {
 
 /**
  * Absolute or same-origin URL for an API path.
- * A localhost NEXT_PUBLIC_API_URL is kept only while the page itself is local.
+ * With localOnly() this is always NEXT_PUBLIC_API_URL (http://localhost:8000).
+ * With localOnly() false, a localhost value is ignored on Vercel.
  */
 export function apiUrl(path: string, host?: string | null): string {
   const suffix = path.startsWith("/") ? path : `/${path}`;
@@ -81,7 +98,7 @@ export function apiUrl(path: string, host?: string | null): string {
   const configuredPublic = publicOrigin(configured);
   const pageHost = host ?? (typeof window !== "undefined" ? window.location.host : null);
 
-  if (pageHost && isLocalHost(pageHost)) {
+  if (localOnly() || !onVercel() || (pageHost && isLocalHost(pageHost))) {
     return `${stripSlash(configured || "http://localhost:8000")}${suffix}`;
   }
   if (typeof window !== "undefined") {
