@@ -27,6 +27,7 @@ import {
   PROPOSAL_PHASES,
   StagePreparing,
 } from "@/features/course-setup/StagePreparing";
+import { CourseSetupModal } from "@/features/course-setup/CourseSetupFrame";
 import { CourseStepLabel } from "@/features/course-setup/CourseStepLabel";
 import { StageFailure, stageFailureCopy } from "@/features/course-setup/StageFailure";
 import { useRedirectIfActiveBuild } from "@/hooks/useRedirectIfActiveBuild";
@@ -538,7 +539,7 @@ function fitGrowingTextarea(field: HTMLTextAreaElement) {
 function fitOnboardingTextareas() {
   document
     .querySelectorAll<HTMLTextAreaElement>(
-      ".onboarding-screen .plano textarea, .onboarding-screen .refine .campo textarea",
+      ".onboarding-screen .plano textarea",
     )
     .forEach(fitGrowingTextarea);
 }
@@ -806,6 +807,7 @@ function ReformulateIntention({
         {rewrite ? "Rewrite your question" : "Reformulate your intention"}
       </button>
       {open ? (
+        <CourseSetupModal>
         <div className="reform-modal">
           <button
             className="reform-backdrop"
@@ -842,6 +844,7 @@ function ReformulateIntention({
             </div>
           </div>
         </div>
+        </CourseSetupModal>
       ) : null}
     </>
   );
@@ -937,6 +940,23 @@ function toRecoveryPayload(draft: AltDraft): RecoveryPayload {
   };
 }
 
+const RECOVERY_COLUMNS = "(min-width: 901px)";
+
+function equalizeRecoveryTitles(root: HTMLElement) {
+  const titles = [...root.querySelectorAll<HTMLElement>(".pick b")];
+  for (const title of titles) {
+    title.style.minHeight = "";
+  }
+  if (titles.length === 0 || !window.matchMedia(RECOVERY_COLUMNS).matches) {
+    return;
+  }
+  const max = Math.ceil(Math.max(...titles.map((title) => title.getBoundingClientRect().height)));
+  const height = `${max}px`;
+  for (const title of titles) {
+    title.style.minHeight = height;
+  }
+}
+
 function IncompatibleIntention({
   request,
   busy,
@@ -954,9 +974,46 @@ function IncompatibleIntention({
   const [selected, setSelected] = useState<number | null>(null);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const foldersRef = useRef<HTMLDivElement>(null);
   const alternativeKey = alternatives
     .map((item) => `${item.title}:${item.suggested_intent}`)
     .join("|");
+  const titleKey = drafts.map((draft) => draft.initial_intent).join("\n");
+
+  useLayoutEffect(() => {
+    const root = foldersRef.current;
+    if (!root) {
+      return;
+    }
+    const sync = () => equalizeRecoveryTitles(root);
+    sync();
+    let width = Math.round(root.getBoundingClientRect().width);
+    const observer = new ResizeObserver(() => {
+      const next = Math.round(root.getBoundingClientRect().width);
+      if (next === width) {
+        return;
+      }
+      width = next;
+      sync();
+    });
+    observer.observe(root);
+    const media = window.matchMedia(RECOVERY_COLUMNS);
+    media.addEventListener("change", sync);
+    let cancelled = false;
+    void document.fonts?.ready.then(() => {
+      if (!cancelled) {
+        sync();
+      }
+    });
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+      media.removeEventListener("change", sync);
+      for (const title of root.querySelectorAll<HTMLElement>(".pick b")) {
+        title.style.minHeight = "";
+      }
+    };
+  }, [titleKey]);
 
   useEffect(() => {
     setDrafts(alternatives.map(draftFromAlternative));
@@ -1020,7 +1077,7 @@ function IncompatibleIntention({
         ) : null}
       </section>
       {alternatives.length > 0 ? (
-        <div className="caminos tres" role="radiogroup" aria-label="Suggested subjects">
+        <div className="caminos tres" role="radiogroup" aria-label="Suggested subjects" ref={foldersRef}>
           {alternatives.map((item, index) => (
             <RecoveryAlternativeCard
               key={`${item.title}-${index}`}
@@ -1200,13 +1257,16 @@ function RecoveryAlternativeCard({
           ) : null}
           <div className="pie">
             <button
-              className="marca"
+              className="marca-path"
               type="button"
               disabled={busy || !ready}
               aria-pressed={selected}
               onClick={onSelect}
             >
-              <span>{selected ? "Selected" : "Choose this path"}</span>
+              <span className="marca-ico" aria-hidden="true">
+                {selected ? "✓" : "+"}
+              </span>
+              {selected ? "Selected" : "Select path"}
             </button>
           </div>
         </div>
@@ -1236,19 +1296,9 @@ function PrecisionPanel({ request, busy, onChoose, onReset }: PrecisionPanelProp
   const [optionId, setOptionId] = useState(
     () => request.selected_precision?.option_id ?? "",
   );
-  const [freeText, setFreeText] = useState(
-    () => request.selected_precision?.free_text ?? "",
-  );
   const isMobile = useSyncExternalStore(subscribeMobile640, getMobile640Snapshot, () => false);
   const p = request.precision;
   const wrote = request.inputs.initial_intent.trim();
-
-  useEffect(() => {
-    fitOnboardingTextareas();
-    const media = window.matchMedia(DESKTOP_GENERATION);
-    media.addEventListener("change", fitOnboardingTextareas);
-    return () => media.removeEventListener("change", fitOnboardingTextareas);
-  }, [freeText]);
 
   return (
     <article className="refine">
@@ -1285,7 +1335,6 @@ function PrecisionPanel({ request, busy, onChoose, onReset }: PrecisionPanelProp
               checked={optionId === option.id}
               onChange={() => {
                 setOptionId(option.id);
-                setFreeText("");
               }}
             />
             <span className="tx">
@@ -1296,30 +1345,6 @@ function PrecisionPanel({ request, busy, onChoose, onReset }: PrecisionPanelProp
           </label>
         ))}
       </div>
-
-      {p.allows_free_text ? (
-        <label className="campo">
-          <span id="free-text-label">Or suggest a different focus</span>
-          <textarea
-            id="free-text"
-            className="textarea-scroll"
-            rows={1}
-            maxLength={MAX_FREE_TEXT_CHARS}
-            value={freeText}
-            placeholder={
-              isMobile
-                ? "A focus you want to explore"
-                : "For example: the difference between social and demographic drivers of neighborhood change."
-            }
-            onChange={(e) => {
-              setFreeText(e.target.value);
-              setOptionId("");
-              fitGrowingTextarea(e.currentTarget);
-            }}
-            aria-labelledby="free-text-label"
-          />
-        </label>
-      ) : null}
       </div>
 
       <div className="regla" />
@@ -1328,10 +1353,8 @@ function PrecisionPanel({ request, busy, onChoose, onReset }: PrecisionPanelProp
           <button
             className="btn"
             type="button"
-            disabled={busy || (!optionId && !freeText.trim())}
-            onClick={() =>
-              onChoose(optionId ? { option_id: optionId } : { free_text: freeText.trim() })
-            }
+            disabled={busy || !optionId}
+            onClick={() => onChoose({ option_id: optionId })}
           >
             See learning paths
             <span className="ar" aria-hidden="true" />

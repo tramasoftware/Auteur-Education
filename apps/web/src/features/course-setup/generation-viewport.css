@@ -1,22 +1,77 @@
-/* Desktop document scroll is locked only while a course-generation screen is
-   mounted. Landing, home, library, profile, and the course reader do not use
-   these classes, so this file must not target .landing or .course-setup alone. */
+/* Desktop generation screens only. Landing, home, library, profile, and the
+   course reader do not use these classes, so this file must not target
+   .landing or .course-setup alone.
+
+   Onboarding and learning paths keep a share of the viewport (--gen-fill)
+   and scale with it. The page itself scrolls when that content grows past
+   the window. Waiting screens stay locked to the viewport: the message is
+   centered and the overlay does not scroll. */
+
+.gen-scale {
+  display: contents;
+}
+
+.landing.course-setup .gen-portals {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: visible;
+}
 
 @media (min-width: 921px) {
-  html:has(.onboarding-screen),
-  html:has(.proposals-screen),
+  .landing.onboarding-screen,
+  .landing.proposals-screen {
+    /* 80% of the viewport, but not narrower than the authored column until the
+       window itself is. 1120px is the 1× size the screens were drawn at.
+       Lengths stay in vw/px: a percentage here would cycle when the column
+       divides by --gen-scale to undo the zoom. */
+    --gen-fill: 80vw;
+    --gen-basis: 1120px;
+    --gen-visual: min(max(var(--gen-basis), var(--gen-fill)), calc(100vw - 80px));
+    --gen-scale: max(1, tan(atan2(var(--gen-visual), var(--gen-basis))));
+    --gen-column: var(--gen-visual);
+    --gen-column-wide: var(--gen-visual);
+    --gen-header: min(max(1280px, 86vw), calc(100% - 48px));
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .landing.onboarding-screen .top,
+  .landing.proposals-screen .top {
+    max-width: var(--gen-header);
+    zoom: var(--gen-scale);
+  }
+
+  .landing.onboarding-screen .topfix,
+  .landing.proposals-screen .topfix {
+    flex: none;
+  }
+
+  .landing.onboarding-screen .question-main,
+  .landing.proposals-screen .paths-main {
+    height: auto;
+    overflow: visible;
+  }
+
+  /* Zoom paints this box at --gen-scale. It stays in normal flow so a taller
+     form lengthens the page and the window scrolls. */
+  .landing.onboarding-screen .question-main > .gen-scale,
+  .landing.proposals-screen .paths-main > .gen-scale {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    zoom: var(--gen-scale);
+  }
+
   html:has(.preparing-screen),
   html:has(.stage-preparing-screen),
-  body:has(.onboarding-screen),
-  body:has(.proposals-screen),
   body:has(.preparing-screen),
   body:has(.stage-preparing-screen) {
     height: 100%;
     overflow: hidden;
   }
 
-  body:has(.onboarding-screen) > div:has(.onboarding-screen),
-  body:has(.proposals-screen) > div:has(.proposals-screen),
   body:has(.preparing-screen) > div:has(.preparing-screen),
   body:has(.stage-preparing-screen) > div:has(.stage-preparing-screen) {
     height: 100%;
@@ -24,11 +79,8 @@
     overflow: hidden;
   }
 
-  .landing.onboarding-screen,
-  .landing.proposals-screen,
   .landing.preparing-screen,
   .landing.stage-preparing-screen {
-    /* Floors apply only when the viewport can hold them. */
     --gen-column: min(1520px, max(1120px, 58vw), calc(100% - 80px));
     --gen-column-wide: min(1600px, max(1180px, 61.5vw), calc(100% - 64px));
     --gen-header: min(1680px, max(1280px, 66.7vw), calc(100% - 64px));
@@ -37,22 +89,16 @@
     overflow: hidden;
   }
 
-  .landing.onboarding-screen .top,
-  .landing.proposals-screen .top,
   .landing.preparing-screen .top,
   .landing.stage-preparing-screen .top {
     max-width: var(--gen-header);
   }
 
-  .landing.onboarding-screen .topfix,
-  .landing.proposals-screen .topfix,
   .landing.preparing-screen .topfix,
   .landing.stage-preparing-screen .topfix {
     flex: none;
   }
 
-  .landing.onboarding-screen .question-main,
-  .landing.proposals-screen .paths-main,
   .landing.preparing-screen .preparing-main,
   .landing.stage-preparing-screen .stage-preparing-main {
     min-height: 0;

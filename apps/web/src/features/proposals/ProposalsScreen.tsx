@@ -13,7 +13,7 @@ import {
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { CourseSetupFrame } from "@/features/course-setup/CourseSetupFrame";
+import { CourseSetupFrame, CourseSetupModal } from "@/features/course-setup/CourseSetupFrame";
 import { learningRequests } from "@/lib/api";
 import { peekLearningRequest, rememberLearningRequest } from "@/lib/session";
 import type { LearningRequest } from "@/types/generator";
@@ -148,6 +148,7 @@ function ProposalsChrome({
     >
       {children}
       {confirmBack ? (
+        <CourseSetupModal>
         <div className="reform-modal">
           <button
             className="reform-backdrop"
@@ -188,6 +189,7 @@ function ProposalsChrome({
             </div>
           </div>
         </div>
+        </CourseSetupModal>
       ) : null}
     </CourseSetupFrame>
   );
