@@ -223,6 +223,47 @@ function packBlockRanges(
   return pages.length > 0 ? pages : [blocks.map((_, index) => index)];
 }
 
+/**
+ * The A4 sheet is taller than the viewport and Next sits on its last line.
+ * Advancing otherwise leaves the reader at the bottom of the new page.
+ */
+function scrollReadingToStart() {
+  const behavior: ScrollBehavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth";
+  const root = document.querySelector(".module-desk");
+  root?.querySelectorAll<HTMLElement>(".sheet-page").forEach((page) => {
+    page.scrollTop = 0;
+  });
+  requestAnimationFrame(() => {
+    let node = root instanceof HTMLElement ? root : null;
+    let documentScrolled = false;
+    while (node) {
+      const scrollsDocument = node === document.body || node === document.documentElement;
+      if (node.scrollTop > 0) {
+        node.scrollTo({ top: 0, left: 0, behavior });
+        if (scrollsDocument) {
+          documentScrolled = true;
+        }
+      }
+      node = node.parentElement;
+    }
+    if (!documentScrolled && window.scrollY > 0) {
+      window.scrollTo({ top: 0, left: 0, behavior });
+    }
+  });
+}
+
+function useScrollToStartOnAdvance(page: number) {
+  const previous = useRef(page);
+  useLayoutEffect(() => {
+    if (page > previous.current) {
+      scrollReadingToStart();
+    }
+    previous.current = page;
+  }, [page]);
+}
+
 function SheetPager({
   page,
   total,
@@ -382,6 +423,8 @@ function PagedSheet({
       rememberSheetPages(memoryKey, signature, pages, page);
     }
   }, [memoryKey, page, pages, signature]);
+
+  useScrollToStartOnAdvance(page);
 
   const total = pages?.length ?? 1;
   const safePage = Math.min(page, total - 1);
@@ -1226,6 +1269,8 @@ function QuizSheet({
     setMobilePages(null);
   }, [module.id]);
 
+  useScrollToStartOnAdvance(page);
+
   useIsoLayoutEffect(() => {
     if (!mobile || !check || questionCount === 0) {
       return;
@@ -1387,6 +1432,10 @@ export function ModuleDesk({ courseId, moduleId, pane, lessonId }: ModuleDeskPro
     setError(null);
   }
   const [learnerName, setLearnerName] = useState<string | null>(null);
+
+  useLayoutEffect(() => {
+    scrollReadingToStart();
+  }, [courseId, moduleId, pane, lessonId]);
   const progressRef = useRef<CourseProgress | null>(pack?.progress ?? null);
   progressRef.current = pack?.progress ?? null;
 

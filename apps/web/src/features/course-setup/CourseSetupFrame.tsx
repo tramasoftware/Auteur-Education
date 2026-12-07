@@ -2,7 +2,8 @@
 
 import type { MouseEvent, ReactNode } from "react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { JourneyFrame, useJourneyStepValue } from "@/components/layout";
 import { MemberMobileNav } from "@/features/home/MemberMobileNav";
@@ -13,6 +14,19 @@ import "@/features/landing/landing.css";
 import "@/features/onboarding/onboarding.css";
 import "./generation-viewport.css";
 import "./mobile-chrome.css";
+
+const GENERATION_SCREENS = new Set(["onboarding-screen", "proposals-screen"]);
+
+const CourseSetupPortalContext = createContext<HTMLElement | null>(null);
+
+/** Dialogs must sit outside the scaled column so they cover the viewport. */
+export function CourseSetupModal({ children }: { children: ReactNode }) {
+  const host = useContext(CourseSetupPortalContext);
+  if (!host) {
+    return children;
+  }
+  return createPortal(children, host);
+}
 
 type CourseSetupFrameProps = {
   children: ReactNode;
@@ -104,46 +118,53 @@ export function CourseSetupFrame({
   mobileNav,
 }: CourseSetupFrameProps) {
   const logoHref = useMemberLogoHref(memberHome);
+  const [portalHost, setPortalHost] = useState<HTMLDivElement | null>(null);
+  const scaleContent = screenClassName ? GENERATION_SCREENS.has(screenClassName) : false;
   return (
-    <div
-      className={`landing course-setup${mobileNav ? " ae-has-mobile-nav" : ""}${screenClassName ? ` ${screenClassName}` : ""}`}
-    >
-      <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
-      <link
-        rel="stylesheet"
-        href="https://api.fontshare.com/v2/css?f[]=gambetta@400,401,500&display=swap"
-      />
-      <JourneyFrame bare>
-        <header className="topfix">
-          <div className="top">
-            {showBack ? (
+    <CourseSetupPortalContext.Provider value={portalHost}>
+      <div
+        className={`landing course-setup${mobileNav ? " ae-has-mobile-nav" : ""}${screenClassName ? ` ${screenClassName}` : ""}`}
+      >
+        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
+        <link
+          rel="stylesheet"
+          href="https://api.fontshare.com/v2/css?f[]=gambetta@400,401,500&display=swap"
+        />
+        <JourneyFrame bare>
+          <header className="topfix">
+            <div className="top">
+              {showBack ? (
+                <Link
+                  className={backClassName ? `back ${backClassName}` : "back"}
+                  href={backHref}
+                  aria-label={backAriaLabel}
+                  onClick={onBackClick}
+                >
+                  <span className="ar izq" aria-hidden="true" />
+                  <span className="txt">{backLabel}</span>
+                </Link>
+              ) : (
+                <span className="back" aria-hidden="true" />
+              )}
               <Link
-                className={backClassName ? `back ${backClassName}` : "back"}
-                href={backHref}
-                aria-label={backAriaLabel}
-                onClick={onBackClick}
+                className="marca"
+                href={logoHref}
+                aria-label={logoHref === "/home" ? "Auteur Education home" : "Auteur Education"}
               >
-                <span className="ar izq" aria-hidden="true" />
-                <span className="txt">{backLabel}</span>
+                <span className="m1">Auteur</span>
+                <span className="m2">Education</span>
               </Link>
-            ) : (
-              <span className="back" aria-hidden="true" />
-            )}
-            <Link
-              className="marca"
-              href={logoHref}
-              aria-label={logoHref === "/home" ? "Auteur Education home" : "Auteur Education"}
-            >
-              <span className="m1">Auteur</span>
-              <span className="m2">Education</span>
-            </Link>
-            <ScreenTitle title={title} />
-          </div>
-        </header>
-        <main className={mainClassName}>{children}</main>
-        {mobileNav ? <MemberMobileNav current={mobileNav} /> : null}
-        {showFooter ? <LandingFooter /> : null}
-      </JourneyFrame>
-    </div>
+              <ScreenTitle title={title} />
+            </div>
+          </header>
+          <main className={mainClassName}>
+            {scaleContent ? <div className="gen-scale">{children}</div> : children}
+          </main>
+          <div ref={setPortalHost} className="gen-portals" />
+          {mobileNav ? <MemberMobileNav current={mobileNav} /> : null}
+          {showFooter ? <LandingFooter /> : null}
+        </JourneyFrame>
+      </div>
+    </CourseSetupPortalContext.Provider>
   );
 }

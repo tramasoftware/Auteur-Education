@@ -375,3 +375,4 @@
     font-size: clamp(calc(48px * var(--ft, 1)), calc(4.068cqi * var(--ft, 1)), calc(56px * var(--ft, 1)));
   }
 }
+

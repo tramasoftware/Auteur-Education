@@ -791,13 +791,13 @@
 }
 
 .landing.onboarding-screen .recovery .caminos-h {
-  padding-top: 8px;
-  padding-bottom: 8px;
+  padding-top: 4px;
+  padding-bottom: 0;
 }
 
 .landing.onboarding-screen .recovery .caminos-h h2 {
   max-width: none;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   color: var(--m-1);
   font-family: var(--font-editorial), Georgia, serif;
   font-size: clamp(calc(26px * var(--ft, 1)), calc(2.8vw * var(--ft, 1)), calc(38px * var(--ft, 1)));
@@ -812,8 +812,8 @@
   gap: 16px;
   align-items: baseline;
   max-width: 820px;
-  margin: 28px 0;
-  padding-top: 14px;
+  margin: 14px 0 10px;
+  padding-top: 10px;
   border-top: 1px solid rgba(37, 42, 64, 0.16);
   color: var(--m-1);
   font-family: var(--font-editorial), Georgia, serif;
@@ -833,7 +833,7 @@
 
 .landing.onboarding-screen .recovery .porque {
   max-width: 56ch;
-  margin: 0 0 16px;
+  margin: 0 0 8px;
   color: var(--m-1);
   font-family: var(--font-ui);
   font-size: calc(15px * var(--ft, 1));
@@ -842,7 +842,7 @@
 
 .landing.onboarding-screen .recovery .porque-mas {
   max-width: 62ch;
-  margin: 0 0 28px;
+  margin: 0 0 12px;
 }
 
 .landing.onboarding-screen .recovery .porque-mas summary {
@@ -884,8 +884,8 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px;
-  align-items: stretch;
-  padding-bottom: 36px;
+  align-items: start;
+  padding-bottom: 12px;
 }
 
 .landing.onboarding-screen .recovery .lomo {
@@ -1003,7 +1003,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 24px 22px 18px;
+  padding: 14px 20px 10px;
 }
 
 .landing.onboarding-screen .recovery .pick {
@@ -1021,12 +1021,12 @@
 
 .landing.onboarding-screen .recovery .pick b {
   display: block;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   font-family: var(--font-editorial), Georgia, serif;
-  font-size: clamp(calc(22px * var(--ft, 1)), calc(2vw * var(--ft, 1)), calc(28px * var(--ft, 1)));
+  font-size: clamp(calc(17px * var(--ft, 1)), calc(1.45vw * var(--ft, 1)), calc(20px * var(--ft, 1)));
   font-weight: 400;
-  line-height: 1.12;
-  letter-spacing: -0.018em;
+  line-height: 1.18;
+  letter-spacing: -0.014em;
 }
 
 .landing.onboarding-screen .recovery .sint {
@@ -1041,7 +1041,7 @@
 .landing.onboarding-screen .recovery .ver,
 .landing.onboarding-screen .recovery .edit {
   align-self: flex-start;
-  margin: 0 0 16px;
+  margin: 0 0 8px;
   padding: 0 0 2px;
   border: 0;
   border-bottom: 1px solid currentColor;
@@ -1124,30 +1124,54 @@
   position: relative;
   z-index: 2;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: flex-end;
-  margin-top: auto;
+  margin-top: 0;
   padding-top: 12px;
   border-top: 1px solid var(--line, rgba(37, 42, 64, 0.18));
 }
 
-.landing.onboarding-screen .recovery .marca {
+.landing.onboarding-screen .recovery .marca-path {
   position: relative;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
   margin: 0;
-  padding: 10px 4px 10px 12px;
-  border: 0;
-  background: none;
-  color: var(--ink, var(--m-1));
+  padding: 7px 14px;
+  border: 1px solid var(--ink, #111);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink, #111);
   font-family: var(--font-ui);
-  font-size: calc(9.5px * var(--ft, 1));
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: calc(13px * var(--ft, 1));
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-transform: none;
   cursor: pointer;
 }
 
-.landing.onboarding-screen .recovery .marca:disabled {
+.landing.onboarding-screen .recovery .marca-path .marca-ico {
+  width: 16px;
+  font-size: calc(16px * var(--ft, 1));
+  line-height: 1;
+  text-align: center;
+}
+
+.landing.onboarding-screen .recovery .marca-path[aria-pressed="true"] {
+  border-color: var(--noche-2);
+  background: var(--noche-2);
+  color: var(--marfil);
+}
+
+.landing.onboarding-screen .recovery .marca-path:focus-visible {
+  outline: 2px solid var(--noche-2);
+  outline-offset: 2px;
+}
+
+.landing.onboarding-screen .recovery .marca-path:disabled {
   cursor: default;
   opacity: 0.45;
 }
@@ -1194,9 +1218,9 @@
 .landing.onboarding-screen .recovery .cierre-o {
   position: relative;
   z-index: 0;
-  margin-top: 12px;
-  padding-top: 22px;
-  padding-bottom: 28px;
+  margin-top: 0;
+  padding-top: 12px;
+  padding-bottom: 8px;
   border-top: 1px solid rgba(37, 42, 64, 0.1);
 }
 
@@ -1419,49 +1443,6 @@
 .landing.onboarding-screen .refine .op:has(input:checked):hover {
   border-color: var(--noche-2);
   background: var(--noche-2);
-}
-
-.landing.onboarding-screen .refine .campo {
-  display: block;
-  max-width: none;
-  margin-top: 32px;
-}
-
-.landing.onboarding-screen .refine .campo > span {
-  display: block;
-  margin-bottom: 9px;
-  color: rgba(37, 42, 64, 0.62);
-  font-size: calc(10px * var(--ft, 1));
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.landing.onboarding-screen .refine .campo textarea {
-  display: block;
-  width: 100%;
-  min-height: 0;
-  padding: 8px 0 10px;
-  overflow: hidden;
-  border: 0;
-  border-bottom: 1px solid rgba(37, 42, 64, 0.3);
-  border-radius: 0;
-  background: none;
-  color: var(--tinta);
-  font-family: var(--font-ui);
-  font-size: calc(15px * var(--ft, 1));
-  line-height: 1.6;
-  resize: none;
-}
-
-.landing.onboarding-screen .refine .campo textarea::placeholder {
-  color: rgba(37, 42, 64, 0.34);
-  font-style: italic;
-}
-
-.landing.onboarding-screen .refine .campo textarea:focus {
-  outline: none;
-  border-bottom-color: var(--borgona);
 }
 
 .landing.onboarding-screen .refine .acciones {
@@ -1710,19 +1691,6 @@
     line-height: 1.45;
   }
 
-  .landing.onboarding-screen .refine .campo textarea {
-    box-sizing: border-box;
-    min-height: 48px;
-    padding: 12px 14px;
-    border: 1px solid rgba(37, 42, 64, 0.22);
-    border-radius: 4px;
-    background: #fff;
-  }
-
-  .landing.onboarding-screen .refine .campo textarea:focus {
-    border-color: var(--borgona);
-  }
-
   .landing.onboarding-screen .recovery .sol {
     display: none;
   }
@@ -1908,8 +1876,7 @@
   }
 }
 
-/* Desktop generation column: the screen fills the viewport, the body scrolls
-   when a field or folder grows, and the primary action stays in view. */
+/* Desktop generation column. Extra content lengthens the page; the window scrolls. */
 @media (min-width: 921px) {
   .landing.onboarding-screen .topfix {
     flex: none;
@@ -1921,40 +1888,33 @@
     flex: 1 1 auto;
     flex-direction: column;
     width: var(--gen-column, min(1120px, calc(100% - 80px)));
-    min-height: 0;
-    margin: 8px auto 12px;
-    overflow-x: hidden;
-    overflow-y: auto;
+    margin: 8px auto 48px;
+    overflow: visible;
   }
 
   .landing.onboarding-screen .question-main:has(.recovery) {
     width: var(--gen-column-wide, min(1180px, calc(100% - 64px)));
+    margin-bottom: 16px;
   }
 
   .landing.onboarding-screen .question-main:has(.stage-failure) {
-    overflow-y: auto;
+    overflow: visible;
   }
 
-  .landing.onboarding-screen .question-main > article.lect,
-  .landing.onboarding-screen .question-main > .flex,
+  .landing.onboarding-screen .question-main > .gen-scale > article.lect,
+  .landing.onboarding-screen .question-main > .gen-scale > .flex,
   .landing.onboarding-screen article.lect > form,
   .landing.onboarding-screen .refine,
   .landing.onboarding-screen .recovery {
     display: flex;
-    flex: 0 1 auto;
+    flex: none;
     flex-direction: column;
-    min-height: 0;
     overflow: visible;
   }
 
-  .landing.onboarding-screen .question-main > .flex:not(:has(.refine, .recovery)) {
-    overflow-y: auto;
-  }
-
   .landing.onboarding-screen .screen-body {
-    flex: 0 1 auto;
-    min-height: 0;
-    overflow-y: auto;
+    flex: none;
+    overflow: visible;
   }
 
   .landing.onboarding-screen .pie-l,
@@ -2018,7 +1978,6 @@
   }
 
   .landing.onboarding-screen .plano textarea,
-  .landing.onboarding-screen .refine .campo textarea,
   .landing.onboarding-screen .recovery .plano textarea {
     max-height: calc(1.35em * 3 + 16px);
     overflow-y: auto;
@@ -2045,56 +2004,5 @@
     min-height: 0;
     padding: 14px 16px;
   }
-
-  .landing.onboarding-screen .refine .campo {
-    margin-top: 16px;
-  }
 }
 
-/* Column-relative type only once the desktop column can grow past 1120px.
-   container-type stays on the scroll region: the screen root contains fixed dialogs. */
-@media (min-width: 1920px) {
-  .landing.onboarding-screen .screen-body {
-    width: 100%;
-    container-type: inline-size;
-  }
-
-  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg h1 {
-    font-size: clamp(calc(40px * var(--ft, 1)), calc(3.571cqi * var(--ft, 1)), calc(52px * var(--ft, 1)));
-  }
-
-  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg h2 {
-    font-size: clamp(calc(22px * var(--ft, 1)), calc(1.964cqi * var(--ft, 1)), calc(26px * var(--ft, 1)));
-  }
-
-  .landing.onboarding-screen:has(article.lect:not([hidden])) .bajada {
-    font-size: clamp(calc(15px * var(--ft, 1)), calc(1.339cqi * var(--ft, 1)), calc(17px * var(--ft, 1)));
-  }
-
-  .landing.onboarding-screen .refine h1.t {
-    font-size: clamp(calc(44px * var(--ft, 1)), calc(3.929cqi * var(--ft, 1)), calc(52px * var(--ft, 1)));
-  }
-
-  .landing.onboarding-screen .refine .bajada {
-    font-size: clamp(calc(15.5px * var(--ft, 1)), calc(1.384cqi * var(--ft, 1)), calc(17px * var(--ft, 1)));
-  }
-
-  .landing.onboarding-screen .recovery .caminos-h h2 {
-    font-size: clamp(calc(38px * var(--ft, 1)), calc(3.22cqi * var(--ft, 1)), calc(46px * var(--ft, 1)));
-  }
-
-  .landing.onboarding-screen .recovery .pick b {
-    font-size: clamp(calc(28px * var(--ft, 1)), calc(2.373cqi * var(--ft, 1)), calc(34px * var(--ft, 1)));
-  }
-}
-
-@media (min-width: 1920px) and (min-height: 1200px) {
-  .landing.onboarding-screen:has(article.lect:not([hidden])) .preg {
-    margin-bottom: 24px;
-  }
-
-  .landing.onboarding-screen:has(article.lect:not([hidden])) .niveles {
-    gap: 12px;
-    margin-top: 16px;
-  }
-}
