@@ -224,6 +224,7 @@ export function ReadingDesk({
           <div className="ae-home-pager-slot">
             <ReadingCoursePager
               className="ae-course-pager--above-desk"
+              label="Courses in progress"
               page={Math.min(coursePage, inProgressList.length - 1)}
               pageCount={inProgressList.length}
               onNext={() => showCachedCourse(coursePage + 1)}
@@ -251,6 +252,7 @@ export function ReadingDesk({
       <div className="ae-home-pager-slot">
         <ReadingCoursePager
           className="ae-course-pager--above-desk"
+          label="Courses in progress"
           page={safeCoursePage}
           pageCount={coursePageCount}
           onNext={() => showCachedCourse(safeCoursePage + 1)}

@@ -1243,16 +1243,16 @@
 }
 
 .member .ae-course-pager {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  width: fit-content;
+  justify-content: flex-start;
+  width: 100%;
   max-width: 100%;
-  gap: 16px;
+  gap: 18px;
   margin-top: 28px;
-  color: var(--t-2);
-  font-size: calc(12px * var(--ft, 1));
-  letter-spacing: 0.06em;
-  text-transform: lowercase;
+  color: var(--m-2);
+  font-size: calc(13px * var(--ft, 1));
+  letter-spacing: 0.04em;
 }
 
 .member .ae-course-pager--above-desk {
@@ -1267,14 +1267,16 @@
 .member .ae-course-pager-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  gap: 0;
   padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
+  border: 1px solid var(--regla);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--m-1);
   font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
   cursor: pointer;
 }
 
@@ -1283,13 +1285,21 @@
   cursor: default;
 }
 
-.member .ae-course-pager-btn:not(:disabled):hover {
-  color: var(--m-1);
+.member .ae-course-pager-btn:focus-visible {
+  outline: 2px solid var(--noche-2);
+  outline-offset: 3px;
 }
 
 .member .ae-course-pager-count {
-  color: var(--t-3);
+  min-width: 4ch;
+  margin: 0;
+  color: var(--m-2);
+  text-align: center;
   font-variant-numeric: tabular-nums;
+}
+
+.member .ae-home-pager-slot .ae-course-pager {
+  justify-content: flex-start;
 }
 
 .member .cf {
@@ -2374,7 +2384,7 @@
 @media (max-width: 920px) {
   .member .ae-home-pager-slot {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     width: calc(100% - 48px);
   }
 
