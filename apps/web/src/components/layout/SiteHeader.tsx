@@ -88,7 +88,8 @@ export function SiteHeader() {
     pathname.startsWith("/proposals/") ||
     pathname.startsWith("/blueprints/") ||
     /^\/courses\/[^/]+$/.test(pathname) ||
-    /^\/courses\/[^/]+\/modules\//.test(pathname)
+    /^\/courses\/[^/]+\/modules\//.test(pathname) ||
+    pathname.startsWith("/examples/")
   ) {
     return null;
   }

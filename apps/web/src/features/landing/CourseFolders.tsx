@@ -1,33 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-const courses = [
-  {
-    tab: "People and places",
-    number: "No. 01",
-    title: "Writing the city",
-    color: "#191C37",
-    tone: "ink",
-    sheets: ["Field notes", "Cities & people", "Essays", "Your course"],
-  },
-  {
-    tab: "Ways of seeing",
-    number: "No. 02",
-    title: "What a photograph reveals",
-    color: "#C6D4DF",
-    tone: "mist",
-    sheets: ["Observations", "Images & ideas", "Research", "Your course"],
-  },
-  {
-    tab: "How things work",
-    number: "No. 03",
-    title: "The economics of a cup of coffee",
-    color: "#372018",
-    tone: "ink",
-    sheets: ["Everyday systems", "Research", "Connections", "Your course"],
-  },
-] as const;
+import {
+  sampleCourseHref,
+  sampleCourses,
+  sampleFolderLine,
+} from "./examples/sample-courses";
 
 const sheetVectors = [
   [-135, -145, -18],
@@ -180,6 +160,10 @@ function mountFolderArrival(grid: HTMLElement) {
     if (!(target instanceof Element)) return;
     const card = target.closest<HTMLElement>("[data-ae-folder-arrival]");
     if (!card || !grid.contains(card)) return;
+    // Finishing the build on pointerdown moves the card before click, so a
+    // folder link never navigates. Let the click through; keyboard focus can
+    // still settle the animation before Enter.
+    if (event.type === "pointerdown" && card instanceof HTMLAnchorElement) return;
     finishFolder(card);
   }
 
@@ -206,24 +190,57 @@ function mountFolderArrival(grid: HTMLElement) {
   };
 }
 
+function useFolderPageSize(): number {
+  const [size, setSize] = useState(3);
+
+  useLayoutEffect(() => {
+    const desktop = window.matchMedia("(min-width: 901px)");
+    const tablet = window.matchMedia("(min-width: 641px)");
+    const sync = () => {
+      if (desktop.matches) {
+        setSize(3);
+        return;
+      }
+      setSize(tablet.matches ? 2 : 1);
+    };
+    sync();
+    desktop.addEventListener("change", sync);
+    tablet.addEventListener("change", sync);
+    return () => {
+      desktop.removeEventListener("change", sync);
+      tablet.removeEventListener("change", sync);
+    };
+  }, []);
+
+  return size;
+}
+
 export function CourseFolders() {
   const gridRef = useRef<HTMLDivElement>(null);
+  const pageSize = useFolderPageSize();
+  const pageCount = Math.max(1, Math.ceil(sampleCourses.length / pageSize));
+  const [page, setPage] = useState(0);
+  const safePage = Math.min(page, pageCount - 1);
+  const visible = sampleCourses.slice(safePage * pageSize, safePage * pageSize + pageSize);
 
   useEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
     return mountFolderArrival(grid);
-  }, []);
+  }, [safePage, pageSize]);
 
   return (
-    <div className="col-grid" ref={gridRef}>
-      {courses.map((course, index) => (
-        <article
-          key={course.number}
-          className={course.tone === "mist" ? "cc niebla" : "cc"}
+    <div className="col-carousel">
+      <div className="col-grid" key={`${pageSize}-${safePage}`} ref={gridRef}>
+      {visible.map((course, index) => (
+        <Link
+          key={course.slug}
+          href={sampleCourseHref(course.slug)}
+          className={course.claro ? "cc niebla" : "cc"}
           data-ae-folder-arrival={index}
           data-ae-folder-state="waiting"
           style={{ ["--tabc" as string]: course.color }}
+          aria-label={`Open sample course: ${course.title}`}
         >
           <div className="carp-c">
             <span className="ae-arrival-back" aria-hidden="true" hidden>
@@ -247,14 +264,38 @@ export function CourseFolders() {
                 </span>
                 <h3>{course.title}</h3>
                 <span className="pie-c">
-                  <span>4 modules · 12 lessons</span>
+                  <span>{sampleFolderLine(course)}</span>
                   <span className="ar" aria-hidden="true" />
                 </span>
               </span>
             </span>
           </div>
-        </article>
+        </Link>
       ))}
+      </div>
+      <div className="col-carousel-nav">
+        <button
+          type="button"
+          onClick={() => setPage((current) => Math.max(0, Math.min(current, pageCount - 1) - 1))}
+          disabled={safePage === 0}
+          aria-label="Previous courses"
+        >
+          <span className="ar izq" aria-hidden="true" />
+        </button>
+        <p aria-live="polite">
+          {safePage + 1} / {pageCount}
+        </p>
+        <button
+          type="button"
+          onClick={() =>
+            setPage((current) => Math.min(pageCount - 1, Math.min(current, pageCount - 1) + 1))
+          }
+          disabled={safePage >= pageCount - 1}
+          aria-label="Next courses"
+        >
+          <span className="ar" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }
