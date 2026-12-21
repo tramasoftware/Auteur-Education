@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
 from auteur_api.core.auth import CurrentUserId, PermanentUserId
@@ -18,7 +18,9 @@ from auteur_api.modules.commercial.schemas import (
     AccountResponse,
     CheckoutRequest,
     CheckoutResponse,
+    CheckoutSessionResponse,
     OfferListResponse,
+    PortalResponse,
     WebhookResponse,
     account_response,
     offer_response,
@@ -26,6 +28,7 @@ from auteur_api.modules.commercial.schemas import (
 from auteur_api.modules.commercial.service import (
     accept_webhook,
     account_for,
+    checkout_session_for,
     list_offers,
     start_checkout,
     start_portal,
@@ -58,20 +61,37 @@ def checkout(
     user_id: PermanentUserId,
 ) -> CheckoutResponse:
     return CheckoutResponse(
-        url=start_checkout(
+        client_secret=start_checkout(
             ledger,
             gateway,
             user_id=user_id,
             offer_version_id=body.offer_version_id,
+            request_id=body.request_id,
         )
     )
 
 
-@router.post("/portal", response_model=CheckoutResponse)
+@router.get("/checkout/session", response_model=CheckoutSessionResponse)
+def checkout_session(
+    ledger: Ledger,
+    gateway: Gateway,
+    user_id: PermanentUserId,
+    session_id: Annotated[str, Query(min_length=4, max_length=255)],
+) -> CheckoutSessionResponse:
+    payload = checkout_session_for(
+        ledger, gateway, user_id=user_id, session_id=session_id
+    )
+    return CheckoutSessionResponse(
+        status=payload["status"],
+        payment_status=payload["payment_status"],
+    )
+
+
+@router.post("/portal", response_model=PortalResponse)
 def portal(
     ledger: Ledger, gateway: Gateway, user_id: PermanentUserId
-) -> CheckoutResponse:
-    return CheckoutResponse(url=start_portal(ledger, gateway, user_id=user_id))
+) -> PortalResponse:
+    return PortalResponse(url=start_portal(ledger, gateway, user_id=user_id))
 
 
 @router.post("/webhook", response_model=WebhookResponse)

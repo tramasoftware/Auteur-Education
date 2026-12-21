@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { PlansPage } from "@/features/landing/PlansPage";
+import { CheckoutFeature, CheckoutScreen } from "@/features/checkout";
 
 export const metadata: Metadata = {
-  title: "Plans · Auteur Education",
-  description: "Provisional sandbox plans. Prices and credits are not the final offer.",
+  title: "Unlock your course · Auteur Education",
+  description: "Pay once for a single course or a pack of three. VAT included.",
 };
 
 export default function Plans() {
-  return <PlansPage />;
+  return (
+    <Suspense fallback={null}>
+      <CheckoutScreen title="Unlock course">
+        <CheckoutFeature />
+      </CheckoutScreen>
+    </Suspense>
+  );
 }

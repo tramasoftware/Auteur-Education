@@ -19,8 +19,11 @@ from auteur_api.modules.commercial.models import (
     SubscriptionView,
 )
 
-ONE_TIME_VERSION_ID = "11111111-1111-4111-8111-111111111112"
+ONE_TIME_VERSION_ID = "44444444-4444-4444-8444-444444444442"
+SINGLE_COURSE_VERSION_ID = ONE_TIME_VERSION_ID
+PACK_VERSION_ID = "55555555-5555-4555-8555-555555555552"
 SUBSCRIPTION_VERSION_ID = "22222222-2222-4222-8222-222222222222"
+LEGACY_ONE_TIME_VERSION_ID = "11111111-1111-4111-8111-111111111112"
 
 
 def _now() -> str:
@@ -30,7 +33,7 @@ def _now() -> str:
 def _seed_offers() -> list[OfferRecord]:
     return [
         OfferRecord(
-            version_id=ONE_TIME_VERSION_ID,
+            version_id=LEGACY_ONE_TIME_VERSION_ID,
             code="sandbox_one_time",
             display_name="One course (sandbox)",
             kind="one_time",
@@ -40,7 +43,7 @@ def _seed_offers() -> list[OfferRecord]:
             amount_cents=1100,
             stripe_price_id=None,
             provisional=True,
-            active=True,
+            active=False,
         ),
         OfferRecord(
             version_id=SUBSCRIPTION_VERSION_ID,
@@ -51,6 +54,32 @@ def _seed_offers() -> list[OfferRecord]:
             credits=1,
             currency="usd",
             amount_cents=2200,
+            stripe_price_id=None,
+            provisional=True,
+            active=False,
+        ),
+        OfferRecord(
+            version_id=SINGLE_COURSE_VERSION_ID,
+            code="single_course",
+            display_name="Single course",
+            kind="one_time",
+            version=1,
+            credits=1,
+            currency="usd",
+            amount_cents=1199,
+            stripe_price_id=None,
+            provisional=True,
+            active=True,
+        ),
+        OfferRecord(
+            version_id=PACK_VERSION_ID,
+            code="course_pack_3",
+            display_name="3-course pack",
+            kind="one_time",
+            version=1,
+            credits=3,
+            currency="usd",
+            amount_cents=2999,
             stripe_price_id=None,
             provisional=True,
             active=True,

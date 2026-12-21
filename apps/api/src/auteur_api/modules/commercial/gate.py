@@ -1,7 +1,7 @@
-"""Internal credit hold for a system-confirmed Blueprint.
+"""Credit checks and the hold for a system-confirmed Blueprint.
 
-DEC-024. This does not run while COMMERCIAL_GATE_ENABLED is false, and it is
-not the screen where a learner should be offered Checkout.
+The hold does not run while COMMERCIAL_GATE_ENABLED is false. When the gate is
+on, generation is refused with insufficient_credits before Blueprint work starts.
 """
 
 from __future__ import annotations
@@ -15,6 +15,32 @@ from auteur_api.modules.commercial.access import get_commercial_ledger
 logger = logging.getLogger("auteur_api.commercial")
 
 SUBJECT_TYPE = "blueprint_version"
+
+
+def require_course_credit(user_id: str) -> None:
+    if not settings.commercial_gate_enabled:
+        return
+    try:
+        ledger = get_commercial_ledger()
+        rate = ledger.active_rate("course_build")
+        if rate is None:
+            raise ApiError(
+                "commercial_not_configured",
+                "Course generation is not available for purchase yet.",
+            )
+        if ledger.account(user_id).balance < rate.credits:
+            raise ApiError(
+                "insufficient_credits",
+                "There are not enough credits to start this course.",
+            )
+    except ApiError:
+        raise
+    except Exception:
+        logger.info("credit_check_failed user=%s", user_id)
+        raise ApiError(
+            "provider_unavailable",
+            "Billing is not available in this environment.",
+        ) from None
 
 
 def hold_for_blueprint(user_id: str, blueprint_id: str, version: int) -> str:

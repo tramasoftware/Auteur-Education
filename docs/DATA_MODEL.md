@@ -99,17 +99,17 @@ RLS está activo en las tablas de dominio, incluidas `lesson_reads` y `course_le
 
 ## Fuera de alcance
 
-Biblioteca extra, administración, respuestas de Knowledge Check, TTL de solicitudes anónimas (`BR-ONB-009`). La sesión de Auth sí está en alcance (DEC-011). El progreso de lectura sí está en alcance (DEC-020). La base comercial está descrita abajo y todavía no restringe la generación (`DEC-024`). La narración de lecciones está en alcance (`DEC-025`); la migración y el bucket privados no se aplican al remoto sin autorización.
+Biblioteca extra, administración, respuestas de Knowledge Check, TTL de solicitudes anónimas (`BR-ONB-009`). La sesión de Auth sí está en alcance (DEC-011). El progreso de lectura sí está en alcance (DEC-020). La base comercial está descrita abajo. En local, el gate de créditos puede exigir saldo antes de generar (`DEC-026`). La narración de lecciones está en alcance (`DEC-025`); la migración y el bucket privados no se aplican al remoto sin autorización.
 
 ## Base comercial
 
-Migración local `supabase/migrations/20261116230000_commercial_ledger.sql`. FastAPI es el único plano de datos. El navegador no lee estas tablas: `anon` y `authenticated` no tienen grants, y las funciones de saldo solo las ejecuta `service_role`.
+Migraciones locales `supabase/migrations/20261116230000_commercial_ledger.sql` y `supabase/migrations/20261221140000_one_time_course_offers.sql`. FastAPI es el único plano de datos. El navegador no lee estas tablas: `anon` y `authenticated` no tienen grants, y las funciones de saldo solo las ejecuta `service_role`. No se aplican al remoto sin autorización.
 
-Ofertas y tarifas se versionan. La semilla es provisional: pago único de 1100 centavos USD y suscripción de 2200, un crédito cada una, y una tarifa `course_build` de un crédito. `stripe_price_id` queda vacío. `expires_at` existe y no tiene política de vencimiento. No hay beneficio de bienvenida.
+Ofertas y tarifas se versionan. Las ofertas activas son pagos únicos: `single_course` a 1199 centavos USD con 1 crédito, y `course_pack_3` a 2999 centavos USD con 3 créditos. La tarifa `course_build` sigue en un crédito. La semilla anterior de 1100 centavos y la suscripción sandbox quedan inactivas. `stripe_price_id` queda vacío. `expires_at` existe y no tiene política de vencimiento. No hay beneficio de bienvenida.
 
 `stripe_events` guarda el comando normalizado. Un evento `processed` no vuelve a acreditar. Un evento `failed` puede reintentarse: la respuesta HTTP es 500 y Stripe reenvía el mismo `event_id`. El grant y el evento se confirman en la misma función SQL. Un reembolso de Stripe marca el pago como `refunded` y no llama a `refund_reservation_for_course`.
 
-`COMMERCIAL_GATE_ENABLED` queda en false. Con el flag apagado, confirmar el Blueprint no toca el ledger.
+Con `COMMERCIAL_GATE_ENABLED` encendido, generar sin saldo responde 409 y confirmar el Blueprint reserva un crédito.
 
 ## Narración de lecciones
 

@@ -90,7 +90,9 @@ export function SiteHeader() {
     pathname.startsWith("/examples/") ||
     pathname.startsWith("/samples/") ||
     pathname === "/plans" ||
-    pathname === "/account"
+    pathname === "/account" ||
+    pathname === "/checkout" ||
+    pathname.startsWith("/checkout/")
   ) {
     return null;
   }

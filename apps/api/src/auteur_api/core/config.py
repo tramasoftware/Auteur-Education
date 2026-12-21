@@ -119,7 +119,7 @@ class Settings(BaseSettings):
         # are not implemented. Gating them on APP_ENV=production rejects every
         # Blueprint, including an authenticated learner, and Try again repeats
         # DEC-003 keeps generation open. COMMERCIAL_GATE_ENABLED is the separate
-        # credit hold, and it stays off until that journey is decided (DEC-024).
+        # credit hold used before Blueprint generation.
         return True
 
     @property

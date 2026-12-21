@@ -26,9 +26,19 @@ class OfferListResponse(BaseModel):
 
 class CheckoutRequest(BaseModel):
     offer_version_id: str
+    request_id: str | None = None
 
 
 class CheckoutResponse(BaseModel):
+    client_secret: str
+
+
+class CheckoutSessionResponse(BaseModel):
+    status: str
+    payment_status: str | None = None
+
+
+class PortalResponse(BaseModel):
     url: str
 
 

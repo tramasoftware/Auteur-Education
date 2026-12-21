@@ -17,7 +17,9 @@ export function isCourseFlowPath(pathname: string): boolean {
   return (
     pathname === "/onboarding" ||
     pathname.startsWith("/proposals") ||
-    pathname.startsWith("/blueprints/")
+    pathname.startsWith("/blueprints/") ||
+    pathname === "/checkout" ||
+    pathname.startsWith("/checkout/")
   );
 }
 

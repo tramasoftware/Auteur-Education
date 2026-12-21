@@ -22,6 +22,7 @@ from tests.fixtures import (
 )
 
 from auteur_api.ai.client import Citation
+from auteur_api.core.config import settings
 from auteur_api.modules.blueprints.schemas import BlueprintOutput
 from auteur_api.modules.generation.schemas import (
     CourseAuditOutput,
@@ -225,6 +226,7 @@ def test_unconfirmed_saved_blueprint_is_confirmed_when_generation_starts(
     assert saved["state"] == "awaiting_approval"
     assert saved["course_id"] is None
     monkeypatch.undo()
+    monkeypatch.setattr(settings, "commercial_gate_enabled", False)
 
     confirmed = client.post(f"/api/v1/learning-requests/{rid}/blueprint").json()
     assert confirmed["id"] == saved["id"]

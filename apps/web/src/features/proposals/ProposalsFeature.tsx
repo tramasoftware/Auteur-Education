@@ -27,7 +27,14 @@ import { CourseStepLabel } from "@/features/course-setup/CourseStepLabel";
 import { StageFailure, stageFailureCopy } from "@/features/course-setup/StageFailure";
 import { useRedirectIfActiveBuild } from "@/hooks/useRedirectIfActiveBuild";
 import { isAnonymousClaim } from "@/lib/auth/claims";
-import { blueprints, courses, generateDirectionsOnce, learningRequests } from "@/lib/api";
+import {
+  ApiError,
+  billing,
+  blueprints,
+  courses,
+  generateDirectionsOnce,
+  learningRequests,
+} from "@/lib/api";
 import {
   peekLearningRequest,
   recallRequestId,
@@ -143,6 +150,7 @@ export function ProposalsFeature() {
   const [courseHref, setCourseHref] = useState<string | null>(null);
   const { folderOpen, setFolderOpen } = usePathsNav();
   const loadSeq = useRef(0);
+  const resumedPay = useRef(false);
   const resumeCourseId =
     courseScreen === "off" && !leftLoader
       ? request
@@ -376,6 +384,23 @@ export function ProposalsFeature() {
         setBusy(false);
         return;
       }
+      try {
+        const account = await billing.account();
+        if (account.balance < 1) {
+          setCourseScreen("off");
+          setBusy(false);
+          router.push(`/checkout?request=${encodeURIComponent(request.id)}`);
+          return;
+        }
+      } catch (error) {
+        if (error instanceof ApiError && error.code === "insufficient_credits") {
+          setCourseScreen("off");
+          setBusy(false);
+          router.push(`/checkout?request=${encodeURIComponent(request.id)}`);
+          return;
+        }
+        throw error;
+      }
       const blueprint = await learningRequests.startBlueprint(request.id);
       rememberBlueprint(blueprint);
       if (blueprint.state === "failed") {
@@ -386,12 +411,27 @@ export function ProposalsFeature() {
       }
       setBlueprintTargetId(blueprint.id);
       setBusy(false);
-    } catch {
+    } catch (error) {
       setCourseScreen("off");
-      setFailure("blueprint");
       setBusy(false);
+      if (error instanceof ApiError && error.code === "insufficient_credits") {
+        router.push(`/checkout?request=${encodeURIComponent(request.id)}`);
+        return;
+      }
+      setFailure("blueprint");
     }
   };
+
+  useEffect(() => {
+    if (params.get("resume") !== "1" || resumedPay.current) {
+      return;
+    }
+    if (!request?.selected_proposal_id || request.course_id || busy) {
+      return;
+    }
+    resumedPay.current = true;
+    void startBlueprint(request.selected_proposal_id);
+  }, [busy, params, request]);
 
   const pathPreparing =
     pathScreen === "off" ? null : (

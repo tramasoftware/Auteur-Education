@@ -1,4 +1,4 @@
-"""Stripe calls stay on the server. The browser only receives HTTPS URLs."""
+"""Stripe calls stay on the server. The browser receives a Checkout client secret."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ from stripe import StripeClient
 
 from auteur_api.core.errors import ApiError
 
-CHECKOUT_HOST = "checkout.stripe.com"
 PORTAL_HOST = "billing.stripe.com"
 
 
@@ -27,11 +26,12 @@ class StripeGateway(Protocol):
         customer_id: str,
         price_id: str,
         mode: str,
-        success_url: str,
-        cancel_url: str,
+        return_url: str,
         user_id: str,
         offer_version_id: str,
     ) -> tuple[str, str]: ...
+
+    def retrieve_checkout(self, session_id: str) -> dict: ...
 
     def create_portal(self, *, customer_id: str, return_url: str) -> str: ...
 
@@ -61,8 +61,7 @@ class StripeSdkGateway:
         customer_id: str,
         price_id: str,
         mode: str,
-        success_url: str,
-        cancel_url: str,
+        return_url: str,
         user_id: str,
         offer_version_id: str,
     ) -> tuple[str, str]:
@@ -70,14 +69,12 @@ class StripeSdkGateway:
         params: dict = {
             "customer": customer_id,
             "mode": mode,
+            "ui_mode": "embedded_page",
             "line_items": [{"price": price_id, "quantity": 1}],
-            "success_url": success_url,
-            "cancel_url": cancel_url,
+            "return_url": return_url,
             "client_reference_id": user_id,
             "metadata": metadata,
         }
-        if mode == "subscription":
-            params["subscription_data"] = {"metadata": metadata}
         try:
             session = self._client.v1.checkout.sessions.create(params=params)
         except stripe.StripeError:
@@ -85,8 +82,33 @@ class StripeSdkGateway:
                 "provider_unavailable",
                 "Billing is not available right now.",
             ) from None
-        url = require_stripe_url(session.url, CHECKOUT_HOST)
-        return str(session.id), url
+        return str(session.id), require_client_secret(session.client_secret)
+
+    def retrieve_checkout(self, session_id: str) -> dict:
+        try:
+            session = self._client.v1.checkout.sessions.retrieve(session_id)
+        except stripe.StripeError:
+            raise ApiError(
+                "provider_unavailable",
+                "Billing is not available right now.",
+            ) from None
+        metadata = session.metadata or {}
+        if hasattr(metadata, "to_dict"):
+            metadata = metadata.to_dict()
+        return {
+            "id": str(session.id),
+            "status": str(session.status or ""),
+            "payment_status": (
+                None if session.payment_status is None else str(session.payment_status)
+            ),
+            "customer": None if session.customer is None else str(session.customer),
+            "client_reference_id": (
+                None
+                if session.client_reference_id is None
+                else str(session.client_reference_id)
+            ),
+            "metadata": dict(metadata),
+        }
 
     def create_portal(self, *, customer_id: str, return_url: str) -> str:
         try:
@@ -120,3 +142,13 @@ def require_stripe_url(url: str | None, host: str) -> str:
             "Billing is not available right now.",
         )
     return url or ""
+
+
+def require_client_secret(secret: str | None) -> str:
+    value = secret or ""
+    if not value.startswith("cs_") or "_secret_" not in value:
+        raise ApiError(
+            "provider_unavailable",
+            "Billing is not available right now.",
+        )
+    return value

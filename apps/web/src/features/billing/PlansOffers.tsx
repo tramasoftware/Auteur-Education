@@ -60,13 +60,8 @@ export function PlansOffers() {
     }
     setBusyId(offer.version_id);
     try {
-      const session = await billing.checkout(offer.version_id);
-      if (!session.url.startsWith("https://")) {
-        setMessage("Checkout could not be opened.");
-        setBusyId(null);
-        return;
-      }
-      window.location.assign(session.url);
+      router.push("/checkout");
+      return;
     } catch (error) {
       setBusyId(null);
       if (error instanceof ApiError && error.status === 401) {

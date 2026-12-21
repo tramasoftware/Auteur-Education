@@ -415,7 +415,14 @@ export type BillingAccount = {
 export const billing = {
   offers: () => request<{ offers: BillingOffer[]; provisional: boolean }>("/billing/offers"),
   account: () => request<BillingAccount>("/billing/account"),
-  checkout: (offerVersionId: string) =>
-    post<{ url: string }>("/billing/checkout", { offer_version_id: offerVersionId }),
+  checkout: (offerVersionId: string, requestId?: string | null) =>
+    post<{ client_secret: string }>("/billing/checkout", {
+      offer_version_id: offerVersionId,
+      ...(requestId ? { request_id: requestId } : {}),
+    }),
+  checkoutSession: (sessionId: string) =>
+    request<{ status: string; payment_status: string | null }>(
+      `/billing/checkout/session?session_id=${encodeURIComponent(sessionId)}`,
+    ),
   portal: () => post<{ url: string }>("/billing/portal"),
 };

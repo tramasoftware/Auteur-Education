@@ -199,6 +199,14 @@ Las entradas `TEMPORAL` no amplían el MVP ni relajan reglas de negocio; solo om
 - **Impacto:** migración `20261117200000_lesson_audio.sql`, `modules/audio`, rutas bajo `/courses/{id}/modules/{id}/lessons/{id}/audio`, `AudioRail` en `ModuleDesk`, `docs/AUDIO.md`.
 - **Límite:** no concatena un único archivo (manifiesto de fragmentos). No hay streaming ni SSML en el contrato. Un corte después de que el proveedor cobró y antes de persistir el objeto puede repetir esa llamada al vencer el lease; el token evita dos escrituras, no un segundo cobro del proveedor. No se aplica la migración ni se crea el bucket remoto. No se configura el cron en Vercel.
 
+### DEC-026 — Pagos únicos de la landing y Checkout antes de generar
+
+- **Estatus:** TEMPORAL (pedido de esta etapa; se aparta del modelo de suscripción del MVP)
+- **Necesidad:** poner en marcha el cobro con la oferta publicada en la landing: un curso a US$11.99 y un pack de 3 a US$29.99, IVA incluido, sin suscripción.
+- **Decisión:** se reutiliza el ledger de `DEC-024`. Un crédito equivale a un curso generable. Checkout es embebido y de pago único. El saldo cambia solo cuando el webhook queda `processed`. Si el saldo es menor que 1, la learning path lleva a `/checkout` antes de generar. `BR-SUB-001`, `BR-SUB-003` y `BR-CRD-002` no se adoptan en esta etapa.
+- **Impacto:** migración `20261221140000_one_time_course_offers.sql`, Checkout embebido, pantallas `/checkout` y `/checkout/declined`, gate de saldo en el Learning Path.
+- **Límite:** no hay cobros live, beneficio de bienvenida ni primera lección gratis. Las migraciones comerciales no se aplican al remoto sin autorización explícita.
+
 ## Pendientes sin decisión
 
 - Expiración de la sesión anónima (`BR-ONB-009`) si se mantiene el bypass demo.

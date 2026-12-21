@@ -32,11 +32,11 @@ class PostgresCommercialLedger:
 
     def list_offers(self) -> list[OfferRecord]:
         rows = self._rows(
-            self._client.table("commercial_offer_versions")
-            .select(_OFFER_COLUMNS)
-            .eq("active", True)
-            .execute()
-            .data
+            self._execute(
+                self._client.table("commercial_offer_versions")
+                .select(_OFFER_COLUMNS)
+                .eq("active", True)
+            )
         )
         offers: list[OfferRecord] = []
         for row in rows:
@@ -47,13 +47,11 @@ class PostgresCommercialLedger:
         return offers
 
     def get_offer_version(self, version_id: str) -> OfferRecord | None:
-        data = (
+        data = self._execute(
             self._client.table("commercial_offer_versions")
             .select(_OFFER_COLUMNS)
             .eq("id", version_id)
             .limit(1)
-            .execute()
-            .data
         )
         rows = self._rows(data)
         if not rows:
@@ -62,14 +60,12 @@ class PostgresCommercialLedger:
         return _offer(rows[0], parent)
 
     def active_rate(self, rate_key: str) -> RateRecord | None:
-        data = (
+        data = self._execute(
             self._client.table("consumption_rates")
             .select("rate_key, version, credits, active")
             .eq("rate_key", rate_key)
             .eq("active", True)
             .limit(1)
-            .execute()
-            .data
         )
         rows = self._rows(data)
         if not rows:
@@ -84,12 +80,12 @@ class PostgresCommercialLedger:
 
     def account(self, user_id: str) -> AccountRecord:
         balance_rows = self._rows(
-            self._client.table("credit_accounts")
-            .select("balance")
-            .eq("user_id", user_id)
-            .limit(1)
-            .execute()
-            .data
+            self._execute(
+                self._client.table("credit_accounts")
+                .select("balance")
+                .eq("user_id", user_id)
+                .limit(1)
+            )
         )
         balance = int(balance_rows[0]["balance"]) if balance_rows else 0
         customer = self.customer_id(user_id)
@@ -101,13 +97,13 @@ class PostgresCommercialLedger:
                 created_at=str(row["created_at"]),
             )
             for row in self._rows(
-                self._client.table("payments")
-                .select("status, amount_cents, currency, created_at")
-                .eq("user_id", user_id)
-                .order("created_at", desc=True)
-                .limit(20)
-                .execute()
-                .data
+                self._execute(
+                    self._client.table("payments")
+                    .select("status, amount_cents, currency, created_at")
+                    .eq("user_id", user_id)
+                    .order("created_at", desc=True)
+                    .limit(20)
+                )
             )
         ]
         movements = [
@@ -118,23 +114,23 @@ class PostgresCommercialLedger:
                 created_at=str(row["created_at"]),
             )
             for row in self._rows(
-                self._client.table("credit_ledger")
-                .select("entry_type, credits, delta, created_at")
-                .eq("user_id", user_id)
-                .order("created_at", desc=True)
-                .limit(20)
-                .execute()
-                .data
+                self._execute(
+                    self._client.table("credit_ledger")
+                    .select("entry_type, credits, delta, created_at")
+                    .eq("user_id", user_id)
+                    .order("created_at", desc=True)
+                    .limit(20)
+                )
             )
         ]
         subscription_rows = self._rows(
-            self._client.table("subscriptions")
-            .select("status, cancel_at_period_end, current_period_end, updated_at")
-            .eq("user_id", user_id)
-            .order("updated_at", desc=True)
-            .limit(1)
-            .execute()
-            .data
+            self._execute(
+                self._client.table("subscriptions")
+                .select("status, cancel_at_period_end, current_period_end, updated_at")
+                .eq("user_id", user_id)
+                .order("updated_at", desc=True)
+                .limit(1)
+            )
         )
         subscription = None
         if subscription_rows:
@@ -158,12 +154,12 @@ class PostgresCommercialLedger:
 
     def customer_id(self, user_id: str) -> str | None:
         rows = self._rows(
-            self._client.table("stripe_customers")
-            .select("stripe_customer_id")
-            .eq("user_id", user_id)
-            .limit(1)
-            .execute()
-            .data
+            self._execute(
+                self._client.table("stripe_customers")
+                .select("stripe_customer_id")
+                .eq("user_id", user_id)
+                .limit(1)
+            )
         )
         if not rows:
             return None
@@ -173,9 +169,11 @@ class PostgresCommercialLedger:
         existing = self.customer_id(user_id)
         if existing:
             return existing
-        self._client.table("stripe_customers").insert(
-            {"user_id": user_id, "stripe_customer_id": customer_id}
-        ).execute()
+        self._execute(
+            self._client.table("stripe_customers").insert(
+                {"user_id": user_id, "stripe_customer_id": customer_id}
+            )
+        )
         return customer_id
 
     def save_checkout(
@@ -188,25 +186,29 @@ class PostgresCommercialLedger:
         amount_cents: int,
         currency: str,
     ) -> None:
-        self._client.table("checkout_sessions").insert(
-            {
-                "user_id": user_id,
-                "offer_version_id": offer_version_id,
-                "stripe_checkout_session_id": checkout_session_id,
-                "status": "pending",
-                "mode": mode,
-            }
-        ).execute()
-        self._client.table("payments").insert(
-            {
-                "user_id": user_id,
-                "offer_version_id": offer_version_id,
-                "stripe_checkout_session_id": checkout_session_id,
-                "amount_cents": amount_cents,
-                "currency": currency,
-                "status": "pending",
-            }
-        ).execute()
+        self._execute(
+            self._client.table("checkout_sessions").insert(
+                {
+                    "user_id": user_id,
+                    "offer_version_id": offer_version_id,
+                    "stripe_checkout_session_id": checkout_session_id,
+                    "status": "pending",
+                    "mode": mode,
+                }
+            )
+        )
+        self._execute(
+            self._client.table("payments").insert(
+                {
+                    "user_id": user_id,
+                    "offer_version_id": offer_version_id,
+                    "stripe_checkout_session_id": checkout_session_id,
+                    "amount_cents": amount_cents,
+                    "currency": currency,
+                    "status": "pending",
+                }
+            )
+        )
 
     def apply_event(self, event: dict) -> str:
         data = self._rpc("apply_commercial_event", {"p_event": event})
@@ -264,6 +266,16 @@ class PostgresCommercialLedger:
         return str(
             self._rpc("refund_reservation_for_course", {"p_course_id": course_id})
         )
+
+    def _execute(self, query: Any) -> Any:
+        try:
+            return query.execute().data
+        except Exception:
+            logger.info("commercial_query_failed")
+            raise ApiError(
+                "provider_unavailable",
+                "Billing is not available right now.",
+            ) from None
 
     def _rpc(self, name: str, params: dict[str, Any]) -> Any:
         try:

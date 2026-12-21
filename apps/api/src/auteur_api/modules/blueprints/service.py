@@ -96,11 +96,17 @@ async def start_blueprint(
         ):
             # A version saved before DEC-022, or a confirm that did not finish.
             # Generating the course confirms it. There is no review route.
+            from auteur_api.modules.commercial.gate import require_course_credit
+
+            require_course_credit(existing.user_id)
             await _confirm_and_start(existing, ai=ai, store=store, runner=runner)
             return store.get_blueprint(existing.id)
         if existing.state != BlueprintState.FAILED:
             return existing  # idempotent: one Blueprint per request
         # Retry after a definitive failure without duplicating records.
+        from auteur_api.modules.commercial.gate import require_course_credit
+
+        require_course_credit(existing.user_id)
         existing.state = BlueprintState.GENERATING
         existing.failure_message = None
         store.save_blueprint(existing)
@@ -115,6 +121,9 @@ async def start_blueprint(
         or not record.selected_proposal_id
     ):
         raise invalid_state("Select a proposal before generating the Blueprint.")
+    from auteur_api.modules.commercial.gate import require_course_credit
+
+    require_course_credit(record.user_id)
     if not settings.demo_commercial_bypass_enabled:
         # BR-BLP-001 / BR-SUB-003 / BR-CRD-005. The switch stays open until a
         # subscription check can succeed (DEC-003).

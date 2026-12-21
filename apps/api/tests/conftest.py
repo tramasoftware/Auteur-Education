@@ -25,6 +25,7 @@ from auteur_api.ai.client import (
 from auteur_api.ai.tracing import TokenUsage
 from auteur_api.core.auth import get_current_user_id, require_permanent_user_id
 from auteur_api.core.background import ImmediateTaskRunner, get_task_runner
+from auteur_api.core.config import settings
 from auteur_api.core.store import get_store, store
 from auteur_api.main import app
 
@@ -98,6 +99,12 @@ def fake_ai() -> Iterator[FakeAIClient]:
     app.dependency_overrides[get_ai_client] = lambda: fake
     yield fake
     app.dependency_overrides.pop(get_ai_client, None)
+
+
+@pytest.fixture(autouse=True)
+def commercial_gate_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Local .env may enable the gate. Tests turn it on only when they need it."""
+    monkeypatch.setattr(settings, "commercial_gate_enabled", False)
 
 
 @pytest.fixture

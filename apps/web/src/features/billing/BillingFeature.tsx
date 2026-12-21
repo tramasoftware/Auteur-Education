@@ -132,7 +132,7 @@ export function BillingFeature() {
               ))}
             </ul>
           </>
-        ) : (
+        ) : message ? null : (
           <p>Loading billing.</p>
         )}
       </section>
