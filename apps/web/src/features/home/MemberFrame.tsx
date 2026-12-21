@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { LandingFooter } from "@/features/landing/LandingFooter";
+import { SiteFooter } from "@/features/landing/SiteFooter";
 import "@/features/landing/landing.css";
+import "@/features/landing/site-footer.css";
 import { getAccountProfile, peekAccountProfile } from "@/lib/api";
 import {
   accountStampNow,
@@ -120,7 +121,7 @@ export function MemberFrame({
       </header>
       {children}
       <MemberMobileNav current={current} />
-      <LandingFooter member />
+      <SiteFooter homeHref="/home" sectionPrefix="/?view=landing" />
     </div>
   );
 }

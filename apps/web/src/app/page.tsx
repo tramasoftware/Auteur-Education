@@ -10,17 +10,24 @@ import { createClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Create the course you wish existed · Auteur Education",
-  description: "Create the course you wish existed.",
+  title: "Your question. Your own course. · Auteur Education",
+  description:
+    "Turn your question into a course built around your goals. Follow the making of the course, explore lessons with verified sources, and test your knowledge with quizzes.",
 };
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const view = Array.isArray(params.view) ? params.view[0] : params.view;
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   const session = accountSession(
     error ? undefined : (data?.claims as Record<string, unknown> | undefined),
   );
-  if (session.status === "registered") {
+  if (view !== "landing" && session.status === "registered") {
     const { data: sessionData } = await supabase.auth.getSession();
     try {
       const count = await fetchGeneratedCourseCount(sessionData.session?.access_token);

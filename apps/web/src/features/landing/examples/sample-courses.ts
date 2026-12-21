@@ -54,14 +54,14 @@ export type SampleCourse = {
   modules: SampleModule[];
 };
 
-export const SAMPLE_COLLECTION_HREF = "/#coleccion";
+export const SAMPLE_COLLECTION_HREF = "/?view=landing#courses";
 
 export function sampleCourseHref(slug: string): string {
-  return `/examples/${slug}`;
+  return `/samples/${slug}`;
 }
 
 export function sampleModuleHref(courseSlug: string, moduleSlug: string): string {
-  return `/examples/${courseSlug}/modules/${moduleSlug}`;
+  return `/samples/${courseSlug}/modules/${moduleSlug}`;
 }
 
 export function sampleLessonHref(
@@ -69,19 +69,19 @@ export function sampleLessonHref(
   moduleSlug: string,
   lessonSlug: string,
 ): string {
-  return `/examples/${courseSlug}/modules/${moduleSlug}/lessons/${lessonSlug}`;
+  return `/samples/${courseSlug}/modules/${moduleSlug}/lessons/${lessonSlug}`;
 }
 
 export function sampleSynthesisHref(courseSlug: string, moduleSlug: string): string {
-  return `/examples/${courseSlug}/modules/${moduleSlug}/synthesis`;
+  return `/samples/${courseSlug}/modules/${moduleSlug}/synthesis`;
 }
 
 export function sampleSourcesHref(courseSlug: string, moduleSlug: string): string {
-  return `/examples/${courseSlug}/modules/${moduleSlug}/sources`;
+  return `/samples/${courseSlug}/modules/${moduleSlug}/sources`;
 }
 
 export function sampleQuizHref(courseSlug: string, moduleSlug: string): string {
-  return `/examples/${courseSlug}/modules/${moduleSlug}/knowledge-check`;
+  return `/samples/${courseSlug}/modules/${moduleSlug}/knowledge-check`;
 }
 
 export function padIndex(index: number): string {
@@ -114,107 +114,137 @@ export function findSampleLesson(
   return module.lessons.find((lesson) => lesson.slug === lessonSlug);
 }
 
-function moduleOf(
-  index: number,
-  slug: string,
-  title: string,
-  firstLesson: string,
-  secondLesson: string,
-): SampleModule {
+function slugify(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/[^\w\s-]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, "-");
+}
+
+function moduleOf(index: number, title: string, lessonTitles: string[]): SampleModule {
   return {
-    slug,
+    slug: slugify(title),
     index,
     title,
-    lessons: [
-      { slug: "lesson-01", index: 1, title: firstLesson },
-      { slug: "lesson-02", index: 2, title: secondLesson },
-    ],
+    lessons: lessonTitles.map((lessonTitle, lessonIndex) => ({
+      slug: `lesson-${padIndex(lessonIndex + 1)}`,
+      index: lessonIndex + 1,
+      title: lessonTitle,
+    })),
   };
 }
 
 export const sampleCourses: SampleCourse[] = [
   {
     slug: "writing-the-city",
-    tab: "People and places",
+    tab: "Writing",
     number: "No. 01",
     title: "Writing the city",
-    subtitle: "Streets, notes, and public life",
-    color: "#191C37",
-    claro: false,
-    sheets: ["Field notes", "Cities & people", "Essays", "Your course"],
+    subtitle:
+      "From Arlt to Caparrós: writing a city by walking it, noticing its details, and choosing what to leave unsaid.",
+    color: "#c6d4df",
+    claro: true,
+    sheets: ["Walking to write", "Finding the right distance", "The detail that holds the whole", "What goes unsaid"],
     modules: [
-      moduleOf(1, "field-notes", "Field notes", "A street at dusk", "Notes from a walk"),
-      moduleOf(2, "cities-and-people", "Cities and people", "Who the city is for", "A public room"),
+      moduleOf(1, "Walking to write", ["A block in motion"]),
+      moduleOf(2, "Finding the right distance", ["Change your distance"]),
+      moduleOf(3, "The detail that holds the whole", ["Follow one detail"]),
+      moduleOf(4, "What goes unsaid", ["Leave room for doubt"]),
     ],
   },
   {
     slug: "what-a-photograph-reveals",
-    tab: "Ways of seeing",
+    tab: "Photography",
     number: "No. 02",
     title: "What a photograph reveals",
-    subtitle: "Looking, framing, and meaning",
-    color: "#C6D4DF",
-    claro: true,
-    sheets: ["Observations", "Images & ideas", "Research", "Your course"],
+    subtitle:
+      "Read a photograph as both a document and a decision: framing, light, time, and everything outside the frame.",
+    color: "#481719",
+    claro: false,
+    sheets: [
+      "The frame and what it leaves out",
+      "Light and time",
+      "Document or fiction",
+      "The everyday photograph",
+    ],
     modules: [
-      moduleOf(1, "observations", "Observations", "What the frame leaves out", "A glance and a stare"),
-      moduleOf(2, "images-and-ideas", "Images and ideas", "An idea in the picture", "What the caption does"),
+      moduleOf(1, "The frame and what it leaves out", ["Read the edges"]),
+      moduleOf(2, "Light and time", ["Two versions of noon"]),
+      moduleOf(3, "Document or fiction", ["Test the caption"]),
+      moduleOf(4, "The everyday photograph", ["Build a phone essay"]),
     ],
   },
   {
     slug: "the-economics-of-a-cup-of-coffee",
-    tab: "How things work",
+    tab: "Economics",
     number: "No. 03",
     title: "The economics of a cup of coffee",
-    subtitle: "Price, labor, and the cup",
-    color: "#372018",
-    claro: false,
-    sheets: ["Everyday systems", "Research", "Connections", "Your course"],
+    subtitle:
+      "Everything between the bean and the cup: prices, margins, labor, and why coffee costs what it does.",
+    color: "#d9d2c7",
+    claro: true,
+    sheets: ["From the bean to the port", "Roast, grind, sell", "Price isn't cost", "The cost of serving"],
     modules: [
-      moduleOf(1, "everyday-systems", "Everyday systems", "The price on the board", "Who picks the beans"),
-      moduleOf(2, "connections", "Connections", "A route to the cup", "What the receipt hides"),
+      moduleOf(1, "From the bean to the port", ["Follow a shipment"]),
+      moduleOf(2, "Roast, grind, sell", ["Cost a roast"]),
+      moduleOf(3, "Price isn't cost", ["Compare two counters"]),
+      moduleOf(4, "The cost of serving", ["Measure a morning"]),
     ],
   },
   {
-    slug: "reading-a-garden",
-    tab: "Living things",
+    slug: "listening-to-a-film",
+    tab: "Film",
     number: "No. 04",
-    title: "Reading a garden",
-    subtitle: "Seasons, beds, and design",
-    color: "#D4CBC2",
-    claro: true,
-    sheets: ["Seasons", "Beds", "Design", "Your course"],
-    modules: [
-      moduleOf(1, "seasons", "Seasons", "A bed through the year", "What winter keeps"),
-      moduleOf(2, "borders", "Borders", "A path and a border", "Plants chosen on purpose"),
-    ],
-  },
-  {
-    slug: "the-shape-of-an-argument",
-    tab: "How we think",
-    number: "No. 05",
-    title: "The shape of an argument",
-    subtitle: "Claims, reasons, and replies",
-    color: "#243044",
+    title: "Listening to a film",
+    subtitle: "Follow a scene with your ears and build a soundtrack for a room you know.",
+    color: "#222b42",
     claro: false,
-    sheets: ["Claims", "Reasons", "Replies", "Your course"],
+    sheets: ["Sound beyond the frame", "Cutting with sound"],
     modules: [
-      moduleOf(1, "a-claim", "A claim", "What is being claimed", "The reason offered"),
-      moduleOf(2, "what-follows", "What follows", "A reply", "Where the argument stops"),
+      moduleOf(1, "Sound beyond the frame", [
+        "An entrance you hear first",
+        "Where the listener stands",
+      ]),
+      moduleOf(2, "Cutting with sound", [
+        "A cut you can hear coming",
+        "Build a room from three sounds",
+      ]),
     ],
   },
   {
-    slug: "listening-to-a-score",
-    tab: "Sound",
-    number: "No. 06",
-    title: "Listening to a score",
-    subtitle: "Lines, form, and silence",
-    color: "#B7C4CE",
+    slug: "type-in-the-street",
+    tab: "Typography",
+    number: "No. 05",
+    title: "Type in the street",
+    subtitle: "Read lettering on street corners and use what you notice to design a sign of your own.",
+    color: "#c7c3b8",
     claro: true,
-    sheets: ["A line", "Time", "Form", "Your course"],
+    sheets: ["Reading at a distance", "Giving words an order"],
     modules: [
-      moduleOf(1, "a-line-of-music", "A line of music", "One melodic line", "Time and pulse"),
-      moduleOf(2, "silence", "Silence", "A rest", "Hearing the form"),
+      moduleOf(1, "Reading at a distance", [
+        "A sign across the road",
+        "The gaps inside letters",
+      ]),
+      moduleOf(2, "Giving words an order", [
+        "Which line gets read first?",
+        "Editing a corner sign",
+      ]),
+    ],
+  },
+  {
+    slug: "how-a-song-takes-shape",
+    tab: "Music",
+    number: "No. 06",
+    title: "How a song takes shape",
+    subtitle: "Hear how layers, repetition and silence give a song its shape.",
+    color: "#463137",
+    claro: false,
+    sheets: ["Following a repeated phrase", "Arranging by subtraction"],
+    modules: [
+      moduleOf(1, "Following a repeated phrase", ["A second listen", "Where a section begins"]),
+      moduleOf(2, "Arranging by subtraction", ["Leave a beat empty", "Build the return"]),
     ],
   },
 ];

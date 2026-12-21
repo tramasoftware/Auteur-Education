@@ -6,6 +6,7 @@ import { useId, useState, type ReactNode } from "react";
 import { CourseSetupFrame } from "@/features/course-setup/CourseSetupFrame";
 import "@/features/course-reader/course-outline.css";
 
+import { SampleMyCoursesLink } from "../SampleMyCoursesLink";
 import {
   SAMPLE_COLLECTION_HREF,
   padIndex,
@@ -138,7 +139,13 @@ function ModuleSection({ course, module }: { course: SampleCourse; module: Sampl
   );
 }
 
-export function SampleCourseOverview({ course }: { course: SampleCourse }) {
+export function SampleCourseOverview({
+  course,
+  signedIn,
+}: {
+  course: SampleCourse;
+  signedIn: boolean;
+}) {
   const firstModule = course.modules[0];
   const firstLesson = firstModule?.lessons[0];
   const startHref =
@@ -148,13 +155,15 @@ export function SampleCourseOverview({ course }: { course: SampleCourse }) {
 
   return (
     <CourseSetupFrame
-      title="Sample course"
+      title={<SampleMyCoursesLink signedIn={signedIn} />}
+      memberHome
       backHref={SAMPLE_COLLECTION_HREF}
-      backLabel="Explore"
-      backAriaLabel="Back to example courses"
+      backLabel="Sample courses"
+      backAriaLabel="Back to sample courses"
       mainClassName="cur"
       screenClassName="course-outline-screen"
       showFooter
+      mobileNav="courses"
     >
       <div
         className={course.claro ? "archivo claro" : "archivo"}

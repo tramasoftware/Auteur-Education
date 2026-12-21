@@ -7,6 +7,7 @@ import { KnowledgeCheck } from "@/features/course-reader/KnowledgeCheck";
 import { CourseSetupFrame } from "@/features/course-setup/CourseSetupFrame";
 import "@/features/course-reader/module-desk.css";
 
+import { SampleMyCoursesLink } from "../SampleMyCoursesLink";
 import {
   SAMPLE_PLACEHOLDER,
   padIndex,
@@ -243,11 +244,13 @@ export function SampleModuleDesk({
   module,
   pane,
   lesson,
+  signedIn,
 }: {
   course: SampleCourse;
   module: SampleModule;
   pane: SamplePane;
   lesson?: SampleLesson;
+  signedIn: boolean;
 }) {
   const courseHref = sampleCourseHref(course.slug);
   const moduleHref = sampleModuleHref(course.slug, module.slug);
@@ -304,13 +307,15 @@ export function SampleModuleDesk({
 
   return (
     <CourseSetupFrame
-      title="Sample course"
+      title={<SampleMyCoursesLink signedIn={signedIn} />}
+      memberHome
       backHref={courseHref}
       backLabel="Course overview"
       backAriaLabel="Back to the course overview"
       mainClassName="desk-main"
       screenClassName="module-desk"
       showFooter
+      mobileNav="courses"
     >
       <div
         className={course.claro ? "archivo claro" : "archivo"}
