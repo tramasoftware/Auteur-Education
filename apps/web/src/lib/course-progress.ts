@@ -95,6 +95,42 @@ export function folderNumber(items: LibraryCourse[], courseId: string): string {
   return pad(index < 0 ? 1 : index + 1);
 }
 
+/** Muted folder colors. The oldest course is always the first swatch.
+ *  Each newer course takes the next swatch. Past the last one, the list repeats.
+ */
+export const FOLDER_COLORS = [
+  { color: "#C6D4DF", claro: true },
+  { color: "#372018", claro: false },
+  { color: "#D4CBC2", claro: true },
+  { color: "#191C37", claro: false },
+  { color: "#C5C0B4", claro: true },
+  { color: "#3D2C2A", claro: false },
+  { color: "#B7C4CE", claro: true },
+  { color: "#243044", claro: false },
+  { color: "#D8D2C8", claro: true },
+  { color: "#4A3034", claro: false },
+] as const;
+
+export type FolderSwatch = {
+  color: string;
+  claro: boolean;
+  number: string;
+};
+
+/** My courses order for this course. Null when it is not in the library yet. */
+export function folderSwatch(items: LibraryCourse[], courseId: string): FolderSwatch | null {
+  const index = byCreation(items).findIndex((item) => item.id === courseId);
+  if (index < 0) {
+    return null;
+  }
+  const palette = FOLDER_COLORS[index % FOLDER_COLORS.length];
+  return {
+    color: palette.color,
+    claro: palette.claro,
+    number: pad(index + 1),
+  };
+}
+
 export function lessonAccess(
   state: LessonState,
 ): "ready" | "generating" | "waiting" | "failed" {
@@ -309,6 +345,8 @@ export type ReadingDeskModel = {
   title: string;
   kicker: string;
   folderNumber: string;
+  folderColor: string | null;
+  folderClaro: boolean;
   headline: string;
   resumeLine: string;
   lessonsRead: number;
@@ -358,6 +396,7 @@ export function buildReadingDesk(input: {
     }),
   );
 
+  const swatch = folderSwatch(input.library, course.id);
   const headline = resumeLesson?.title ?? resumeModule?.title ?? course.title;
   const minutes = resumeLesson ? readingMinutes(resumeLesson.word_count) : 0;
   const resumeLine = resumeLesson
@@ -371,6 +410,8 @@ export function buildReadingDesk(input: {
     title: course.title,
     kicker: course.subtitle.trim() || "Your course",
     folderNumber: folderNumber(input.library, course.id),
+    folderColor: swatch?.color ?? null,
+    folderClaro: swatch?.claro ?? false,
     headline,
     resumeLine,
     lessonsRead: progress.lessons_read,

@@ -61,10 +61,6 @@ const ideas = [
 ] as const;
 */
 
-function pad(step: number): string {
-  return String(step).padStart(2, "0");
-}
-
 export function HomeScreen() {
   const [inProgress, setInProgress] = useState<number | null>(null);
 
@@ -82,24 +78,24 @@ export function HomeScreen() {
       <main id="ae-home-main">
         <header className="ae-home-welcome">
           <div>
-            <span className="ae-home-kicker">Auteur Education · Your space</span>
-            <h1>Your reading desk.</h1>
+            <h1>In Progress</h1>
           </div>
-          <Link className="ae-home-text-link" href="/onboarding?new=1">
-            Create a new course <span className="ae-link-arrow" aria-hidden="true">↗</span>
+          <Link className="btn ae-home-create" href="/onboarding?new=1">
+            Create a new course
+            <span className="ar" aria-hidden="true" />
           </Link>
         </header>
         <ReadingDesk onInProgress={setInProgress} />
+        <NewQuestion />
         {/* Temporarily hidden: From your current course.
         <Curiosity step={2} fromCurrentCourse />
         */}
-        <NewQuestion step={2} />
       </main>
     </MemberFrame>
   );
 }
 
-function NewQuestion({ step }: { step: number }) {
+function NewQuestion() {
   const router = useRouter();
   const [question, setQuestion] = useState("");
 
@@ -123,7 +119,6 @@ function NewQuestion({ step }: { step: number }) {
   return (
     <section className="cnuevo" aria-labelledby="qNueva">
       <form className="cn-f" onSubmit={submit}>
-        <span className="k">{pad(step)} / A new question</span>
         <label id="qNueva" className="cn-h1" htmlFor="q1">
           What would you like to understand?
         </label>

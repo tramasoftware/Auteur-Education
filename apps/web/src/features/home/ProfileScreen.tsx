@@ -365,27 +365,31 @@ export function ProfileScreen({
     >
       <main className="per">
         <header className="per-cab">
-          <div>
+          <div className="per-cab-copy">
             <span className="k">Profile</span>
             <h1>Your profile</h1>
             <p className="datos">
               {loaded || hasCache ? name || "Your profile" : "…"}
               <br />
-              Member since <b>August 2026</b> · Plan: <b>Monthly · 4 courses</b>
+              Member since <b>August 2026</b>
+              <span className="per-plan-sep"> · </span>
+              <span className="per-plan-line">
+                Plan: <b>Monthly · 4 courses</b>
+              </span>
             </p>
-            <div className="acc">
-              <button
-                type="button"
-                className="btn fantasma chico"
-                onClick={openPhoto}
-                disabled={!loaded || !profile}
-              >
-                Edit photo
-              </button>
-            </div>
           </div>
           <div className="foto" aria-hidden="true">
             <Portrait src={savedPhoto} />
+          </div>
+          <div className="acc">
+            <button
+              type="button"
+              className="btn fantasma chico"
+              onClick={openPhoto}
+              disabled={!loaded || !profile}
+            >
+              Edit photo
+            </button>
           </div>
         </header>
         <form onSubmit={save} onKeyDown={onFormKeyDown}>

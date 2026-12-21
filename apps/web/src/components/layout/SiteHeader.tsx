@@ -75,8 +75,6 @@ export function SiteHeader() {
 
   if (
     pathname === "/" ||
-    pathname === "/about" ||
-    pathname === "/plans" ||
     pathname === "/login" ||
     pathname === "/home" ||
     pathname === "/my-courses" ||
@@ -88,7 +86,11 @@ export function SiteHeader() {
     pathname.startsWith("/proposals/") ||
     pathname.startsWith("/blueprints/") ||
     /^\/courses\/[^/]+$/.test(pathname) ||
-    /^\/courses\/[^/]+\/modules\//.test(pathname)
+    /^\/courses\/[^/]+\/modules\//.test(pathname) ||
+    pathname.startsWith("/examples/") ||
+    pathname.startsWith("/samples/") ||
+    pathname === "/plans" ||
+    pathname === "/account"
   ) {
     return null;
   }

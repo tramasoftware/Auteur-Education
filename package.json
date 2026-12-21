@@ -3,10 +3,10 @@
   "private": true,
   "packageManager": "pnpm@10.18.2",
   "scripts": {
-    "dev": "concurrently -n web,api -c cyan,magenta \"pnpm dev:web\" \"pnpm dev:api\"",
+    "dev": "node scripts/dev.mjs",
     "dev:web": "pnpm --filter @auteur/web dev",
     "dev:api": "pnpm --filter @auteur/api dev",
-    "demo": "concurrently -n web,api -c cyan,magenta \"pnpm dev:web\" \"pnpm --filter @auteur/api demo\"",
+    "demo": "node scripts/dev.mjs demo",
     "lint": "pnpm --filter @auteur/web lint && pnpm --filter @auteur/api lint",
     "test": "pnpm --filter @auteur/api test"
   },

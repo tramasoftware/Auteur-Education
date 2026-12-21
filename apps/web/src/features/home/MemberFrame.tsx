@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { LandingFooter } from "@/features/landing/LandingFooter";
+import { SiteFooter } from "@/features/landing/SiteFooter";
 import "@/features/landing/landing.css";
+import "@/features/landing/site-footer.css";
 import { getAccountProfile, peekAccountProfile } from "@/lib/api";
 import {
   accountStampNow,
@@ -14,9 +15,11 @@ import {
   rememberFetchedAccount,
 } from "@/lib/member-display";
 
+import { MemberMobileNav } from "./MemberMobileNav";
 import { Portrait } from "./Portrait";
 import { RegisteredSessionWatch } from "./RegisteredSessionWatch";
 import "./home.css";
+import "@/features/course-setup/mobile-chrome.css";
 
 type MemberPage = "home" | "courses" | "profile";
 
@@ -83,7 +86,11 @@ export function MemberFrame({
   const photo = portraitSrc !== undefined ? portraitSrc : fetchedSrc;
 
   return (
-    <div className="landing member">
+    <div
+      className={`landing member ae-has-mobile-nav${
+        current === "profile" ? " ae-member-profile" : ""
+      }`}
+    >
       <RegisteredSessionWatch />
       <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
       <link
@@ -113,7 +120,8 @@ export function MemberFrame({
         </div>
       </header>
       {children}
-      <LandingFooter member />
+      <MemberMobileNav current={current} />
+      <SiteFooter homeHref="/home" sectionPrefix="/?view=landing" />
     </div>
   );
 }

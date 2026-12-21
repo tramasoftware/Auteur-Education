@@ -20,10 +20,14 @@ import {
   StatusBadge,
 } from "@/components/ui";
 import {
+  FOCUS_PHASES,
+  INTENTION_APPROACH_MS,
+  INTENTION_PHASES,
   PROPOSAL_APPROACH_MS,
   PROPOSAL_PHASES,
   StagePreparing,
 } from "@/features/course-setup/StagePreparing";
+import { CourseSetupModal } from "@/features/course-setup/CourseSetupFrame";
 import { CourseStepLabel } from "@/features/course-setup/CourseStepLabel";
 import { StageFailure, stageFailureCopy } from "@/features/course-setup/StageFailure";
 import { useRedirectIfActiveBuild } from "@/hooks/useRedirectIfActiveBuild";
@@ -32,10 +36,13 @@ import { requestStateLabel } from "@/lib/labels";
 import {
   beginNewIntention,
   forgetOnboardingDraft,
+  forgetPendingAnalysis,
   peekLearningRequest,
   recallOnboardingDraft,
+  recallPendingAnalysis,
   rememberLearningRequest,
   rememberOnboardingDraft,
+  rememberPendingAnalysis,
   subscribeOnboardingDraft,
   type OnboardingDraft,
 } from "@/lib/session";
@@ -51,6 +58,22 @@ const LEVEL_NOTES: Record<ExperienceLevel, string> = {
 };
 /** Matches API `max_free_text_chars`; not a product rule. */
 const MAX_FREE_TEXT_CHARS = 4000;
+
+/** One create call if React remounts the resume effect before the first returns. */
+let intentionFlight: { key: string; promise: Promise<LearningRequest> } | null = null;
+
+function createIntentionOnce(payload: OnboardingDraft) {
+  const key = JSON.stringify(payload);
+  if (!intentionFlight || intentionFlight.key !== key) {
+    const promise = learningRequests.create(payload).finally(() => {
+      if (intentionFlight?.key === key) {
+        intentionFlight = null;
+      }
+    });
+    intentionFlight = { key, promise };
+  }
+  return intentionFlight.promise;
+}
 
 function isIntentionFieldError(err: unknown): boolean {
   return (
@@ -82,6 +105,7 @@ function OnboardingSession() {
   );
   const [resumeMiss, setResumeMiss] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
   const [preparingDirections, setPreparingDirections] = useState(false);
   const [leftWait, setLeftWait] = useState(() => params.get("hold") === "1");
   const [directionsReady, setDirectionsReady] = useState(false);
@@ -107,6 +131,7 @@ function OnboardingSession() {
         request.state === "objective_confirmed"),
   );
   const showDirectionsOverlay =
+    !analyzing &&
     !failure &&
     !leftWait &&
     (preparingDirections || awaitingDirections || directionsReady);
@@ -155,12 +180,18 @@ function OnboardingSession() {
     failureCopy: (typeof stageFailureCopy)[keyof typeof stageFailureCopy] | null = null,
     keepFieldErrors = false,
   ) => {
+    const fullScreenWait =
+      failureCopy === stageFailureCopy.intention || failureCopy === stageFailureCopy.suggested;
+    if (fullScreenWait) {
+      setAnalyzing(true);
+    }
     setLoading(true);
     setError(null);
     try {
       const next = await action();
       setFailure(null);
       forgetOnboardingDraft();
+      forgetPendingAnalysis();
       rememberLearningRequest(next);
       setRequest(next);
       router.replace(`/onboarding?request=${next.id}`);
@@ -176,6 +207,9 @@ function OnboardingSession() {
         setError(err);
       }
     } finally {
+      if (fullScreenWait) {
+        setAnalyzing(false);
+      }
       setLoading(false);
     }
   };
@@ -304,11 +338,55 @@ function OnboardingSession() {
     }
     if (!registered) {
       rememberOnboardingDraft(payload);
-      router.push(`/login?next=${encodeURIComponent("/onboarding")}`);
+      rememberPendingAnalysis();
+      router.push(`/login?next=${encodeURIComponent("/onboarding?analyze=1")}`);
       return;
     }
-    await run(() => learningRequests.create(payload), stageFailureCopy.intention, true);
+    forgetPendingAnalysis();
+    await run(() => createIntentionOnce(payload), stageFailureCopy.intention, true);
   };
+
+  const runRef = useRef(run);
+  useEffect(() => {
+    runRef.current = run;
+  });
+
+  useEffect(() => {
+    if (startingFresh || request) {
+      return;
+    }
+    const pending = params.get("analyze") === "1" || recallPendingAnalysis();
+    if (!pending) {
+      return;
+    }
+    const draft = recallOnboardingDraft();
+    if (!draft?.initial_intent.trim() || !draft.expected_outcome.trim()) {
+      forgetPendingAnalysis();
+      if (params.get("analyze") === "1") {
+        router.replace("/onboarding");
+      }
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const supabase = createClient();
+      let registered = false;
+      try {
+        const { data, error } = await supabase.auth.getUser();
+        registered = !error && Boolean(data.user) && !data.user.is_anonymous;
+      } catch {
+        registered = false;
+      }
+      if (cancelled || !registered) {
+        return;
+      }
+      forgetPendingAnalysis();
+      await runRef.current(() => createIntentionOnce(draft), stageFailureCopy.intention, true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [params, request, router, startingFresh]);
 
   const resetFromScratch = () => {
     beginNewIntention();
@@ -332,6 +410,19 @@ function OnboardingSession() {
     );
   }
 
+  const intentionScreen = analyzing ? (
+    <StagePreparing
+      frameTitle="Your question"
+      backHref="/onboarding"
+      backLabel="Onboarding"
+      backAriaLabel="Back to onboarding"
+      phases={INTENTION_PHASES}
+      approachMs={INTENTION_APPROACH_MS}
+      ready={false}
+      onContinue={() => {}}
+    />
+  ) : null;
+
   const directionsScreen = showDirectionsOverlay ? (
     <StagePreparing
       frameTitle="Your learning path"
@@ -344,9 +435,7 @@ function OnboardingSession() {
           ? "Back to your focus"
           : "Back to onboarding"
       }
-      heading="Your learning paths are taking shape"
-      readyHeading="Your learning paths are ready"
-      phases={PROPOSAL_PHASES}
+      phases={request?.precision.needs_precision ? FOCUS_PHASES : PROPOSAL_PHASES}
       approachMs={PROPOSAL_APPROACH_MS}
       ready={directionsReady}
       onBackClick={() => {
@@ -374,6 +463,7 @@ function OnboardingSession() {
   if (!request) {
     return (
       <>
+      {intentionScreen}
       {directionsScreen}
       <article className="lect" hidden={failure ? true : undefined} inert={failure ? true : undefined}>
         <CourseStepLabel step={1} label="Onboarding" />
@@ -392,6 +482,7 @@ function OnboardingSession() {
 
   return (
     <>
+    {intentionScreen}
     {directionsScreen}
     <div className="flex flex-col gap-8" hidden={failure ? true : undefined} inert={failure ? true : undefined}>
       {request.state === "incompatible" || showPrecision || showDirectionsOverlay ? null : (
@@ -427,6 +518,32 @@ function OnboardingSession() {
   );
 }
 
+const DESKTOP_GENERATION = "(min-width: 921px)";
+
+/** Grow with the text on small screens. On desktop, cap the field and scroll inside it. */
+function fitGrowingTextarea(field: HTMLTextAreaElement) {
+  field.style.height = "auto";
+  const desktop = window.matchMedia(DESKTOP_GENERATION).matches;
+  if (!desktop) {
+    field.style.height = `${field.scrollHeight}px`;
+    field.style.overflowY = "hidden";
+    return;
+  }
+  const line = parseFloat(getComputedStyle(field).lineHeight);
+  const max = Math.ceil((Number.isFinite(line) ? line : 22) * 3 + 16);
+  const next = Math.min(field.scrollHeight, max);
+  field.style.height = `${next}px`;
+  field.style.overflowY = field.scrollHeight > max ? "auto" : "hidden";
+}
+
+function fitOnboardingTextareas() {
+  document
+    .querySelectorAll<HTMLTextAreaElement>(
+      ".onboarding-screen .plano textarea",
+    )
+    .forEach(fitGrowingTextarea);
+}
+
 type IntentFormProps = {
   busy: boolean;
   error: unknown;
@@ -456,10 +573,10 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
       details.open = true;
       revealedPrior.current = true;
     }
-    document.querySelectorAll<HTMLTextAreaElement>(".onboarding-screen .plano textarea").forEach((field) => {
-      field.style.height = "auto";
-      field.style.height = `${field.scrollHeight}px`;
-    });
+    fitOnboardingTextareas();
+    const media = window.matchMedia(DESKTOP_GENERATION);
+    media.addEventListener("change", fitOnboardingTextareas);
+    return () => media.removeEventListener("change", fitOnboardingTextareas);
   }, [intentValue, outcomeValue, priorValue]);
 
   const fieldError = (field: string) =>
@@ -505,6 +622,7 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
 
   return (
     <form onSubmit={submit} noValidate>
+      <div className="screen-body">
       <div className="preg disp">
         <h1 id="intent-label">What would you like to understand?</h1>
         <p className="bajada" id="intent-hint">
@@ -514,6 +632,7 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
           <span className="sr-only">What would you like to understand?</span>
           <textarea
             id="intent"
+            className="textarea-scroll"
             rows={1}
             required
             maxLength={MAX_FREE_TEXT_CHARS}
@@ -542,6 +661,7 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
           <span className="sr-only">What would you like to do with what you learn?</span>
           <textarea
             id="outcome"
+            className="textarea-scroll"
             rows={1}
             required
             maxLength={MAX_FREE_TEXT_CHARS}
@@ -595,12 +715,7 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
           className="extra"
           ref={priorDetails}
           onToggle={() => {
-            document
-              .querySelectorAll<HTMLTextAreaElement>(".onboarding-screen .plano textarea")
-              .forEach((field) => {
-                field.style.height = "auto";
-                field.style.height = `${field.scrollHeight}px`;
-              });
+            fitOnboardingTextareas();
           }}
         >
           <summary>
@@ -611,6 +726,7 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
             <span className="sr-only">Previous knowledge (optional)</span>
             <textarea
               id="prior"
+              className="textarea-scroll"
               rows={1}
               maxLength={MAX_FREE_TEXT_CHARS}
               value={priorValue}
@@ -631,31 +747,23 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
           ) : null}
         </details>
       </div>
-
-      {busy ? (
-        <div className="pie-espera">
-          <GenerationStatus
-            title="Reading your intention"
-            description="Checking what you want to learn and whether text and audio can teach it."
-          />
-        </div>
-      ) : (
-        <div className="acciones pie-l">
-          <button
-            className="btn"
-            type="submit"
-            disabled={!intentValue.trim() || !outcomeValue.trim()}
-          >
-            Analyze my intention
-            <span className="ar" aria-hidden="true" />
-          </button>
-        </div>
-      )}
       {formNotice ? (
         <div className="form-avisos">
           <ErrorNotice error={error} />
         </div>
       ) : null}
+      </div>
+
+      <div className="acciones pie-l">
+        <button
+          className="btn"
+          type="submit"
+          disabled={busy || !intentValue.trim() || !outcomeValue.trim()}
+        >
+          Analyze my intention
+          <span className="ar" aria-hidden="true" />
+        </button>
+      </div>
     </form>
   );
 }
@@ -663,9 +771,12 @@ function IntentForm({ busy, error, onSubmit }: IntentFormProps) {
 function ReformulateIntention({
   busy = false,
   onReset,
+  rewrite = false,
 }: {
   busy?: boolean;
   onReset: () => void;
+  /** Recovery screen: outlined control, same shape as the primary button. */
+  rewrite?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const titleId = useId();
@@ -687,14 +798,16 @@ function ReformulateIntention({
   return (
     <>
       <button
-        className="reform-link"
+        className={rewrite ? "btn fantasma" : "reform-link"}
         type="button"
         disabled={busy}
         onClick={() => setOpen(true)}
       >
-        Reformulate your intention
+        {rewrite ? <span className="ar izq" aria-hidden="true" /> : null}
+        {rewrite ? "Rewrite your question" : "Reformulate your intention"}
       </button>
       {open ? (
+        <CourseSetupModal>
         <div className="reform-modal">
           <button
             className="reform-backdrop"
@@ -731,6 +844,7 @@ function ReformulateIntention({
             </div>
           </div>
         </div>
+        </CourseSetupModal>
       ) : null}
     </>
   );
@@ -826,6 +940,23 @@ function toRecoveryPayload(draft: AltDraft): RecoveryPayload {
   };
 }
 
+const RECOVERY_COLUMNS = "(min-width: 901px)";
+
+function equalizeRecoveryTitles(root: HTMLElement) {
+  const titles = [...root.querySelectorAll<HTMLElement>(".pick b")];
+  for (const title of titles) {
+    title.style.minHeight = "";
+  }
+  if (titles.length === 0 || !window.matchMedia(RECOVERY_COLUMNS).matches) {
+    return;
+  }
+  const max = Math.ceil(Math.max(...titles.map((title) => title.getBoundingClientRect().height)));
+  const height = `${max}px`;
+  for (const title of titles) {
+    title.style.minHeight = height;
+  }
+}
+
 function IncompatibleIntention({
   request,
   busy,
@@ -843,9 +974,46 @@ function IncompatibleIntention({
   const [selected, setSelected] = useState<number | null>(null);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const foldersRef = useRef<HTMLDivElement>(null);
   const alternativeKey = alternatives
     .map((item) => `${item.title}:${item.suggested_intent}`)
     .join("|");
+  const titleKey = drafts.map((draft) => draft.initial_intent).join("\n");
+
+  useLayoutEffect(() => {
+    const root = foldersRef.current;
+    if (!root) {
+      return;
+    }
+    const sync = () => equalizeRecoveryTitles(root);
+    sync();
+    let width = Math.round(root.getBoundingClientRect().width);
+    const observer = new ResizeObserver(() => {
+      const next = Math.round(root.getBoundingClientRect().width);
+      if (next === width) {
+        return;
+      }
+      width = next;
+      sync();
+    });
+    observer.observe(root);
+    const media = window.matchMedia(RECOVERY_COLUMNS);
+    media.addEventListener("change", sync);
+    let cancelled = false;
+    void document.fonts?.ready.then(() => {
+      if (!cancelled) {
+        sync();
+      }
+    });
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+      media.removeEventListener("change", sync);
+      for (const title of root.querySelectorAll<HTMLElement>(".pick b")) {
+        title.style.minHeight = "";
+      }
+    };
+  }, [titleKey]);
 
   useEffect(() => {
     setDrafts(alternatives.map(draftFromAlternative));
@@ -883,8 +1051,9 @@ function IncompatibleIntention({
 
   return (
     <div className="recovery">
+      <div className="screen-body">
       <section className="caminos-h">
-        <CourseStepLabel label="Suggested subjects" tight />
+        <CourseStepLabel step={1} label="Onboarding (Suggested subjects)" tight />
         <h2>
           {alternatives.length > 0
             ? "Three ways into your question"
@@ -908,7 +1077,7 @@ function IncompatibleIntention({
         ) : null}
       </section>
       {alternatives.length > 0 ? (
-        <div className="caminos tres" role="radiogroup" aria-label="Suggested subjects">
+        <div className="caminos tres" role="radiogroup" aria-label="Suggested subjects" ref={foldersRef}>
           {alternatives.map((item, index) => (
             <RecoveryAlternativeCard
               key={`${item.title}-${index}`}
@@ -930,37 +1099,31 @@ function IncompatibleIntention({
           ))}
         </div>
       ) : null}
+      </div>
       <div className="cierre-o">
-        {busy ? (
-          <GenerationStatus
-            title="Reading your intention"
-            description="Checking what you want to learn and whether text and audio can teach it."
-          />
-        ) : (
-          <div className="acciones">
-            {alternatives.length > 0 ? (
-              <button
-                className="btn"
-                type="button"
-                disabled={!canContinue}
-                onClick={() => {
-                  if (selected !== null) {
-                    choose(selected);
-                  }
-                }}
-              >
-                Review your goal
-                <span className="ar" aria-hidden="true" />
-              </button>
-            ) : null}
-            <ReformulateIntention busy={busy} onReset={onStartOver} />
-            <span className="nota">
-              {selected === null
-                ? "Choose a folder to continue, or return to your question."
-                : "This becomes a new intention. It is not the same result."}
-            </span>
-          </div>
-        )}
+        <div className="acciones">
+          {alternatives.length > 0 ? (
+            <button
+              className="btn"
+              type="button"
+              disabled={busy || !canContinue}
+              onClick={() => {
+                if (selected !== null) {
+                  choose(selected);
+                }
+              }}
+            >
+              Review your goal
+              <span className="ar" aria-hidden="true" />
+            </button>
+          ) : null}
+          <ReformulateIntention busy={busy} onReset={onStartOver} rewrite />
+          <span className="nota">
+            {selected === null
+              ? "Choose a folder to continue, or return to your question."
+              : "This becomes a new intention. It is not the same result."}
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -1022,6 +1185,7 @@ function RecoveryAlternativeCard({
                     <span>What do you want to learn?</span>
                     <textarea
                       id={fieldId("intent")}
+                      className="textarea-scroll"
                       rows={3}
                       required
                       maxLength={MAX_FREE_TEXT_CHARS}
@@ -1052,6 +1216,7 @@ function RecoveryAlternativeCard({
                     <span>Previous knowledge (optional)</span>
                     <textarea
                       id={fieldId("prior")}
+                      className="textarea-scroll"
                       rows={2}
                       maxLength={MAX_FREE_TEXT_CHARS}
                       value={draft.prior_knowledge}
@@ -1062,6 +1227,7 @@ function RecoveryAlternativeCard({
                     <span>What do you want to be able to do or understand?</span>
                     <textarea
                       id={fieldId("outcome")}
+                      className="textarea-scroll"
                       rows={2}
                       required
                       maxLength={MAX_FREE_TEXT_CHARS}
@@ -1091,13 +1257,16 @@ function RecoveryAlternativeCard({
           ) : null}
           <div className="pie">
             <button
-              className="marca"
+              className="marca-path"
               type="button"
               disabled={busy || !ready}
               aria-pressed={selected}
               onClick={onSelect}
             >
-              <span>{selected ? "Selected" : "Choose this path"}</span>
+              <span className="marca-ico" aria-hidden="true">
+                {selected ? "✓" : "+"}
+              </span>
+              {selected ? "Selected" : "Select path"}
             </button>
           </div>
         </div>
@@ -1113,29 +1282,45 @@ type PrecisionPanelProps = {
   onChoose: (payload: { option_id?: string; free_text?: string }) => void;
 };
 
+function subscribeMobile640(onStoreChange: () => void) {
+  const media = window.matchMedia("(max-width: 640px)");
+  media.addEventListener("change", onStoreChange);
+  return () => media.removeEventListener("change", onStoreChange);
+}
+
+function getMobile640Snapshot() {
+  return window.matchMedia("(max-width: 640px)").matches;
+}
+
 function PrecisionPanel({ request, busy, onChoose, onReset }: PrecisionPanelProps) {
   const [optionId, setOptionId] = useState(
     () => request.selected_precision?.option_id ?? "",
   );
-  const [freeText, setFreeText] = useState(
-    () => request.selected_precision?.free_text ?? "",
-  );
+  const isMobile = useSyncExternalStore(subscribeMobile640, getMobile640Snapshot, () => false);
   const p = request.precision;
   const wrote = request.inputs.initial_intent.trim();
 
   return (
     <article className="refine">
-      <CourseStepLabel label="Refine your subject" />
+      <div className="screen-body">
+      <CourseStepLabel step={1} label="Onboarding (Refine your subject)" tight />
 
       <h1 className="t" id="precision-label">
         Where should we look closer?
       </h1>
       <p className="bajada">Choose a focus for your course.</p>
       {wrote ? (
-        <blockquote className="cita-l">
-          <span className="lab">You wrote</span>
-          <span className="cita-q">{wrote}</span>
-        </blockquote>
+        <details
+          className="cita-l"
+          key={isMobile ? "question-mobile" : "question-desktop"}
+          open={isMobile ? undefined : true}
+        >
+          <summary>
+            <span className="cita-chevron" aria-hidden="true" />
+            <span className="lab">Your question</span>
+          </summary>
+          <p className="cita-q">{wrote}</p>
+        </details>
       ) : null}
 
       <div className="regla" />
@@ -1150,37 +1335,17 @@ function PrecisionPanel({ request, busy, onChoose, onReset }: PrecisionPanelProp
               checked={optionId === option.id}
               onChange={() => {
                 setOptionId(option.id);
-                setFreeText("");
               }}
             />
             <span className="tx">
               <b>{option.title}</b>
-              {option.explanation}
+              <span className="tx-desc">{option.explanation}</span>
               {option.relation_to_intention ? <em>{option.relation_to_intention}</em> : null}
             </span>
           </label>
         ))}
       </div>
-
-      {p.allows_free_text ? (
-        <label className="campo">
-          <span id="free-text-label">Or suggest a different focus</span>
-          <textarea
-            id="free-text"
-            rows={1}
-            maxLength={MAX_FREE_TEXT_CHARS}
-            value={freeText}
-            placeholder="For example: the difference between social and demographic drivers of neighborhood change."
-            onChange={(e) => {
-              setFreeText(e.target.value);
-              setOptionId("");
-              e.currentTarget.style.height = "auto";
-              e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
-            }}
-            aria-labelledby="free-text-label"
-          />
-        </label>
-      ) : null}
+      </div>
 
       <div className="regla" />
       <div className="acciones">
@@ -1188,10 +1353,8 @@ function PrecisionPanel({ request, busy, onChoose, onReset }: PrecisionPanelProp
           <button
             className="btn"
             type="button"
-            disabled={busy || (!optionId && !freeText.trim())}
-            onClick={() =>
-              onChoose(optionId ? { option_id: optionId } : { free_text: freeText.trim() })
-            }
+            disabled={busy || !optionId}
+            onClick={() => onChoose({ option_id: optionId })}
           >
             See learning paths
             <span className="ar" aria-hidden="true" />

@@ -35,6 +35,7 @@ export function KnowledgeCheck({
   check,
   sheet = false,
   questionIndex,
+  questionIndices,
   showActions = true,
   revealed: revealedProp,
   onRevealedChange,
@@ -47,6 +48,7 @@ export function KnowledgeCheck({
   check: KnowledgeCheckData;
   sheet?: boolean;
   questionIndex?: number;
+  questionIndices?: number[];
   showActions?: boolean;
   revealed?: boolean;
   onRevealedChange?: (revealed: boolean) => void;
@@ -85,7 +87,10 @@ export function KnowledgeCheck({
     <div className={sheet ? `kc${revealed ? " graded" : ""}` : "flex flex-col gap-6"}>
       <ol className={sheet ? undefined : "flex flex-col gap-6"}>
         {check.questions.map((question, qi) => {
-          if (questionIndex !== undefined && qi !== questionIndex) {
+          if (questionIndices && !questionIndices.includes(qi)) {
+            return null;
+          }
+          if (questionIndices === undefined && questionIndex !== undefined && qi !== questionIndex) {
             return null;
           }
           const correction = revealed ? conciseCorrection(question.options) : null;

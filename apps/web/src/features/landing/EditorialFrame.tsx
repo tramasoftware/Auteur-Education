@@ -7,7 +7,7 @@ import { LandingFooter } from "./LandingFooter";
 import { LandingHeaderAccount } from "./LandingHeaderAccount";
 import "./landing.css";
 
-type EditorialPage = "about" | "plans";
+type EditorialPage = "plans";
 
 export async function EditorialFrame({
   current,
@@ -28,13 +28,6 @@ export async function EditorialFrame({
       <header className="topfix">
         <div className="top">
           <nav className="ae-header-links" aria-label="Main navigation">
-            <Link
-              className="ae-nav-link"
-              href="/about"
-              aria-current={current === "about" ? "page" : undefined}
-            >
-              About
-            </Link>
             <Link
               className="ae-nav-link"
               href="/plans"

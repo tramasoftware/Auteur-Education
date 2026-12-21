@@ -37,7 +37,7 @@ export function createPathRouteMotion(root: HTMLElement, handlers: MotionHandler
   }
 
   function buttons() {
-    return cards().map((card) => card.querySelector<HTMLButtonElement>(".ae-route-open"));
+    return cards().map((card) => card.querySelector<HTMLElement>(".ae-route-open"));
   }
 
   function animate(node: Element, frames: Keyframe[], options: KeyframeAnimationOptions) {

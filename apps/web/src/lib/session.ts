@@ -11,6 +11,7 @@ import type { Blueprint, ExperienceLevel, LearningRequest } from "@/types/genera
 const KEY = "auteur.demo.learningRequestId";
 const FLOW_PATH_KEY = "auteur.demo.courseFlowPath";
 const ONBOARDING_DRAFT_KEY = "auteur.demo.onboardingDraft";
+const PENDING_ANALYSIS_KEY = "auteur.demo.pendingAnalysis";
 
 export function isCourseFlowPath(pathname: string): boolean {
   return (
@@ -68,6 +69,7 @@ function purgeLegacyLocalStorage(): void {
   window.localStorage.removeItem(KEY);
   window.localStorage.removeItem(FLOW_PATH_KEY);
   window.localStorage.removeItem(ONBOARDING_DRAFT_KEY);
+  window.localStorage.removeItem(PENDING_ANALYSIS_KEY);
 }
 
 function readSessionItem(key: string): string | null {
@@ -199,6 +201,19 @@ export function recallOnboardingDraft(): OnboardingDraft | null {
   return cachedDraft;
 }
 
+/** Set when Analyze is clicked before sign-in, so login can resume that submit. */
+export function rememberPendingAnalysis(): void {
+  writeSessionItem(PENDING_ANALYSIS_KEY, "1");
+}
+
+export function recallPendingAnalysis(): boolean {
+  return readSessionItem(PENDING_ANALYSIS_KEY) === "1";
+}
+
+export function forgetPendingAnalysis(): void {
+  removeSessionItem(PENDING_ANALYSIS_KEY);
+}
+
 export function forgetOnboardingDraft(): void {
   cachedDraftRaw = null;
   cachedDraft = null;
@@ -241,6 +256,7 @@ export function beginNewIntention(): void {
   forgetRequestId();
   forgetCourseFlowPath();
   forgetOnboardingDraft();
+  forgetPendingAnalysis();
 }
 
 export function subscribeOnboardingDraft(onStoreChange: () => void): () => void {

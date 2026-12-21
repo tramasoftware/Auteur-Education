@@ -364,15 +364,15 @@ El pago se recupera sin duplicaciones o la cuenta conserva acceso de lectura con
 2. Ve una sola pantalla de carga, “generando curso”, con su animación.
 3. El sistema valida las precondiciones y genera el Blueprint (`AI-STG-05`).
 4. Al terminar, confirma esa versión e inicia el build. No hay revisión ni botón de aprobación (`DEC-022`).
-5. La carga sigue hasta que el curso tiene un esquema inicial: título, al menos un módulo con sus lecciones y el estado de generación de cada módulo.
-6. Cuando esa animación terminó y el esquema ya se puede mostrar, se abre sola la vista del curso.
-7. La vista muestra los estados reales (`Queued`, `Preparing`, `Writing` y los demás). Las lecciones siguen generándose ahí. Comienza `UF-13`.
+5. La carga sigue hasta que la primera lección del primer módulo se puede leer (`approved`), o hasta que el curso o esa lección fallan.
+6. La pantalla muestra “Your course is ready” y abre sola la vista del curso. Si la animación todavía no terminó, espera a que termine.
+7. Si la lección está lista, la vista permite empezar a leerla. El resto del módulo sigue generándose. Si esa generación falló, la vista muestra el reintento del curso. Comienza `UF-13`.
 
 #### Variantes y errores
 
 - Si falta una precondición, el sistema bloquea el proceso y explica cómo resolverla.
 - Si el Blueprint falla, la carga termina en error y el cliente vuelve a las paths. La propuesta seleccionada se conserva.
-- Un cierre de pantalla no elimina el proceso. Al volver, si el curso ya existe, se abre la vista; si todavía se genera el Blueprint, vuelve la misma carga.
+- Un cierre de pantalla no elimina el proceso. Al volver, si la primera lección ya se puede leer o el curso falló, se abre la vista; si todavía se genera el Blueprint o esa lección, vuelve la misma carga.
 - Generar el Blueprint no reserva ni consume créditos. La reserva ocurre en la confirmación del sistema.
 - No se muestra el Blueprint ni su texto interno.
 - No hay botón de “ver el curso”. La vista se abre sola.
@@ -389,7 +389,7 @@ Fuera del recorrido actual (`DEC-022`). No hay pantalla ni ruta para pedir cambi
 
 **Actor:** Cliente.
 
-**Disparador:** La carga de `UF-09` ya tiene animación terminada y esquema inicial.
+**Disparador:** La carga de `UF-09` ya mostró “Your course is ready”: la primera lección del primer módulo se puede leer, o esa generación falló.
 
 **Precondiciones:** Blueprint confirmado por el sistema, curso persistido con módulos y lecciones, y suscripción activa.
 
@@ -401,8 +401,8 @@ Fuera del recorrido actual (`DEC-022`). No hay pantalla ni ruta para pedir cambi
 
 #### Variantes y errores
 
-- Si la animación termina antes del esquema, la carga sigue sin botón hasta que el esquema existe.
-- Si el esquema existe antes de que termine la animación, la vista espera a la animación.
+- Si la animación termina antes de la primera lección, la carga sigue sin botón hasta que esa lección se puede leer o la generación falla.
+- Si la lección está lista antes de que termine la animación, la vista espera a la animación y a “Your course is ready”.
 - Dos inicios equivalentes producen un único build.
 
 #### Resultado
@@ -982,7 +982,7 @@ La implementación de estos flujos debe permitir comprobar que:
 - un visitante obtiene valor antes de registrarse y pagar;
 - una intención amplia, específica, no inglesa, práctica e incompatible sigue el camino correcto;
 - registro, login y checkout no pierden el contexto;
-- el Blueprint se confirma sin pantalla y la vista del curso se abre sola cuando hay esquema inicial (`DEC-022`);
+- el Blueprint se confirma sin pantalla y la vista del curso se abre sola cuando la primera lección del primer módulo se puede leer, o cuando esa generación falló (`DEC-022`);
 - no hay revisión del Blueprint en el recorrido;
 - solamente existe un build activo por usuario;
 - los módulos se publican completos y progresivamente;

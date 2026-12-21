@@ -11,7 +11,7 @@ const questions = [
   {
     summary: "What can I see before I pay?",
     answer:
-      "View the course outline before signing up. Create a free account to read the full first lesson—no card needed. Choose a plan when you’re ready for lesson two.",
+      "The course outline, before you choose a plan.",
   },
   {
     summary: "How is a course created?",

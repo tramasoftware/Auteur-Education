@@ -102,8 +102,8 @@ El recorrido principal comienza con una intención, una pregunta o una capacidad
 5. Auteur formula un objetivo concreto y lo confirma. La persona no lo revisa en una pantalla propia (`DEC-021`).
 6. El sistema presenta exactamente cuatro propuestas de curso realmente diferentes (`DEC-019`).
 7. El usuario elige una dirección.
-8. Auteur genera el Blueprint y el sistema lo confirma, sin pantalla de revisión (`DEC-022`). La misma carga de “generando curso” cubre esa confirmación y el inicio del curso.
-9. Cuando la animación terminó y ya hay un esquema inicial, se abre la vista del curso con sus estados de generación. El sistema sigue investigando y construyendo.
+8. Auteur genera el Blueprint y el sistema lo confirma, sin pantalla de revisión (`DEC-022`). La misma carga de “generando curso” cubre esa confirmación, el inicio del curso y la primera lección del primer módulo.
+9. Cuando esa lección se puede leer, o cuando su generación falló, la carga muestra que el curso está listo y se abre la vista. El sistema sigue construyendo el resto del módulo.
 10. El curso se publica como una trayectoria de módulos y lecciones con texto, audio, fuentes y evaluaciones formativas.
 11. El usuario puede avanzar, abandonar y retomar su progreso desde su biblioteca personal.
 

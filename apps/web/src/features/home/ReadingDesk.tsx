@@ -19,6 +19,9 @@ import type { CourseList, LibraryCourse } from "@/types/generator";
 
 import { readingDeskModel } from "./reading-desk-load";
 import { ReadingCoursePager } from "./ReadingCoursePager";
+import { ReadingDeskMobile } from "./ReadingDeskMobile";
+
+const MOBILE_MEMBER_MAX_PX = 920;
 
 type DeskStart = {
   phase: "loading" | "ready" | "empty" | "failed";
@@ -101,11 +104,11 @@ export function ReadingDesk({
   }, [desk, onInProgress]);
 
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 900px)");
+    const media = window.matchMedia(`(max-width: ${MOBILE_MEMBER_MAX_PX}px)`);
     const apply = () => {
       setCompact(media.matches);
       if (media.matches) {
-        setOpen(true);
+        setOpen(false);
       }
     };
     apply();
@@ -221,6 +224,7 @@ export function ReadingDesk({
           <div className="ae-home-pager-slot">
             <ReadingCoursePager
               className="ae-course-pager--above-desk"
+              label="Courses in progress"
               page={Math.min(coursePage, inProgressList.length - 1)}
               pageCount={inProgressList.length}
               onNext={() => showCachedCourse(coursePage + 1)}
@@ -248,6 +252,7 @@ export function ReadingDesk({
       <div className="ae-home-pager-slot">
         <ReadingCoursePager
           className="ae-course-pager--above-desk"
+          label="Courses in progress"
           page={safeCoursePage}
           pageCount={coursePageCount}
           onNext={() => showCachedCourse(safeCoursePage + 1)}
@@ -256,13 +261,28 @@ export function ReadingDesk({
       </div>
     ) : null;
 
+  if (compact) {
+    return (
+      <>
+        {homePager}
+        <ReadingDeskMobile model={model} />
+      </>
+    );
+  }
+
   return (
     <>
       {homePager}
       <div className="escena-w">
-        <div className={`escena${opened ? " abierta" : ""}`}>
+        <div
+          className={`escena${opened ? " abierta" : ""}${model.folderColor ? " tonal" : ""}${model.folderClaro ? " claro" : ""}`}
+          style={
+            model.folderColor
+              ? { ["--folder" as string]: model.folderColor }
+              : undefined
+          }
+        >
           <div className="intro">
-            <span className="ae-home-kicker">01 / Pick up where you left off</span>
             <h2 className="dl-t">{model.headline}</h2>
             <p className="pista">{model.resumeLine}</p>
             <div className="ae-home-progress-caption">
@@ -387,7 +407,7 @@ export function ReadingDesk({
             <div className="cara frente">
               <div className="ae-home-cover-meta">
                 <span>{model.kicker}</span>
-                <span>Folder {model.folderNumber}</span>
+                <span>Course {model.folderNumber}</span>
               </div>
               <h2>{model.title}</h2>
               <div className="ae-home-cover-foot">
@@ -405,14 +425,6 @@ export function ReadingDesk({
               <div className="ae-home-back-copy">
                 <span className="ae-home-back-caption">On your reading desk</span>
                 <p className="curso-d">{model.title}</p>
-              </div>
-              <div className="postit-a">
-                <b>
-                  {model.lessonTotal > 0
-                    ? `${model.lessonsRead} of ${model.lessonTotal}`
-                    : "No lessons yet"}
-                </b>
-                <span>{model.lessonTotal > 0 ? "lessons read" : "in this course"}</span>
               </div>
             </div>
           </div>
