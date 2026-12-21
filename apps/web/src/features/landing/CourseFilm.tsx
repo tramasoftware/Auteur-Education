@@ -15,13 +15,13 @@ export function CourseFilm() {
   }, []);
 
   return (
-    <figure ref={rootRef} className="ae-course-film" aria-labelledby="ae-film-title">
+    <figure ref={rootRef} className="ae-course-film" id="ae-course-film" aria-labelledby="ae-film-title">
       <figcaption className="ae-film-sr" id="ae-film-title">
-        From a question to a course of your own.
+        Artificial intelligence and society.
       </figcaption>
       <p className="ae-film-sr">
-        A question is typed, refined into a clear direction, and explored through books, research
-        and images. The sources gather inside a folder that closes to reveal your course.
+        “How does AI shape our everyday lives?” becomes a course on how machines learn and how AI
+        influences culture, creative work and decisions about who gets hired.
       </p>
       <div dangerouslySetInnerHTML={{ __html: courseFilmMarkup }} />
     </figure>

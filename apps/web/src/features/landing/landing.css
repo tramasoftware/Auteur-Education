@@ -522,6 +522,57 @@
   gap: 32px;
 }
 
+.landing .col-carousel {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.landing .col-carousel-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  color: var(--m-2);
+  font-family: var(--font-ui);
+  font-size: calc(13px * var(--ft, 1));
+  letter-spacing: 0.04em;
+}
+
+.landing .col-carousel-nav p {
+  margin: 0;
+  min-width: 4ch;
+  text-align: center;
+}
+
+.landing .col-carousel-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--regla);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--m-1);
+  cursor: pointer;
+}
+
+.landing .col-carousel-nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.landing .col-carousel-nav .ar.izq {
+  transform: scaleX(-1);
+}
+
+.landing #coleccion a.cc:focus-visible {
+  outline: 2px solid var(--noche-2);
+  outline-offset: 8px;
+}
+
 .landing .carp-c {
   position: relative;
   display: block;

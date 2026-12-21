@@ -7,10 +7,11 @@ import { createPortal } from "react-dom";
 
 import { JourneyFrame, useJourneyStepValue } from "@/components/layout";
 import { MemberMobileNav } from "@/features/home/MemberMobileNav";
-import { LandingFooter } from "@/features/landing/LandingFooter";
+import { SiteFooter } from "@/features/landing/SiteFooter";
 import { accountSession } from "@/lib/auth/claims";
 import { createClient } from "@/lib/supabase/browser";
 import "@/features/landing/landing.css";
+import "@/features/landing/site-footer.css";
 import "@/features/onboarding/onboarding.css";
 import "./generation-viewport.css";
 import "./mobile-chrome.css";
@@ -162,7 +163,9 @@ export function CourseSetupFrame({
           </main>
           <div ref={setPortalHost} className="gen-portals" />
           {mobileNav ? <MemberMobileNav current={mobileNav} /> : null}
-          {showFooter ? <LandingFooter /> : null}
+          {showFooter ? (
+            <SiteFooter homeHref={logoHref} sectionPrefix="/?view=landing" />
+          ) : null}
         </JourneyFrame>
       </div>
     </CourseSetupPortalContext.Provider>

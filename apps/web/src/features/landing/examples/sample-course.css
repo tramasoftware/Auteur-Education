@@ -1,0 +1,20 @@
+.landing.module-desk .sample-desk-narrow {
+  display: none;
+}
+
+.landing.module-desk .sample-source-title {
+  color: var(--tinta);
+  font-family: var(--font-editorial), Georgia, serif;
+  font-size: calc(16px * var(--ft, 1));
+  letter-spacing: -0.012em;
+}
+
+@media (max-width: 920px) {
+  .landing.module-desk .sample-desk-wide {
+    display: none;
+  }
+
+  .landing.module-desk .sample-desk-narrow {
+    display: block;
+  }
+}
